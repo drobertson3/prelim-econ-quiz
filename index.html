@@ -1,0 +1,1494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Preliminary Economics — Quiz Arena</title>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.3/chart.umd.min.js"></script>
+<style>
+:root{
+  --bg:#0e1f1a; --bg2:#142b23; --card:#1a3a2e; --card2:#22493a;
+  --ink:#eefff7; --ink2:#93b8a8; --accent:#0aa876; --accent2:#5ee6b0;
+  --good:#00d68f; --bad:#ff5e7a; --gold:#ffce54; --line:#2c5a48;
+  --t1:#4fc3f7; --t2:#ff8a65; --t3:#81c784; --t4:#ba68c8; --t5:#ffd54f; --t6:#f06292;
+}
+*{box-sizing:border-box; margin:0; padding:0}
+body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif; background:linear-gradient(160deg,var(--bg) 0%,var(--bg2) 100%); min-height:100vh; color:var(--ink)}
+.wrap{max-width:860px; margin:0 auto; padding:16px}
+.screen{display:none; animation:fadeIn .25s ease}
+.screen.active{display:block}
+@keyframes fadeIn{from{opacity:0; transform:translateY(8px)}to{opacity:1; transform:none}}
+h1{font-size:1.5rem} h2{font-size:1.2rem; margin-bottom:12px}
+.muted{color:var(--ink2); font-size:.9rem}
+.card{background:var(--card); border:1px solid var(--line); border-radius:16px; padding:20px; margin-bottom:14px}
+.btn{display:inline-block; border:none; border-radius:12px; padding:13px 22px; font-size:1rem; font-weight:600; cursor:pointer; background:var(--card2); color:var(--ink); transition:transform .1s, filter .15s}
+.btn:hover{filter:brightness(1.15)} .btn:active{transform:scale(.97)}
+.btn.primary{background:linear-gradient(135deg,var(--accent),#067a55); color:#fff}
+.btn.ghost{background:transparent; border:1px solid var(--line)}
+.btn.small{padding:8px 14px; font-size:.85rem}
+.btn:disabled{opacity:.4; cursor:not-allowed}
+.row{display:flex; gap:10px; flex-wrap:wrap; align-items:center}
+.grid2{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+@media(max-width:560px){.grid2{grid-template-columns:1fr}}
+input[type=text],input[type=number],input[type=password],select{background:var(--bg2); border:1px solid var(--line); color:var(--ink); border-radius:10px; padding:12px; font-size:1rem; width:100%}
+input:focus,select:focus{outline:2px solid var(--accent)}
+.banner{background:#3d2f00; color:var(--gold); border:1px solid #6b5300; padding:10px 14px; border-radius:10px; font-size:.85rem; margin-bottom:14px; display:none}
+.topbar{display:flex; justify-content:space-between; align-items:center; padding:10px 0 18px}
+.chip{background:var(--card2); border-radius:999px; padding:6px 14px; font-size:.85rem; font-weight:600}
+.namegrid{display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px; max-height:320px; overflow-y:auto; padding:4px}
+.namebtn{background:var(--card2); border:1px solid var(--line); border-radius:12px; padding:14px 10px; color:var(--ink); font-size:.95rem; font-weight:600; cursor:pointer; text-align:center}
+.namebtn:hover{border-color:var(--accent); background:var(--card)}
+.pinrow{display:flex; gap:10px; justify-content:center; margin:16px 0}
+.pinbox{width:52px; height:60px; text-align:center; font-size:1.6rem; background:var(--bg2); border:1px solid var(--line); border-radius:12px; color:var(--ink)}
+.statgrid{display:grid; grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); gap:10px}
+.stat{background:var(--card2); border-radius:12px; padding:14px; text-align:center}
+.stat .v{font-size:1.5rem; font-weight:800} .stat .l{font-size:.75rem; color:var(--ink2); text-transform:uppercase; letter-spacing:.05em}
+.xpbar{height:10px; background:var(--bg2); border-radius:99px; overflow:hidden; margin-top:6px}
+.xpbar>div{height:100%; background:linear-gradient(90deg,var(--accent),var(--accent2)); border-radius:99px; transition:width .6s ease}
+.menu{display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px}
+.menubtn{background:var(--card); border:1px solid var(--line); border-radius:16px; padding:22px 16px; cursor:pointer; text-align:left; color:var(--ink)}
+.menubtn:hover{border-color:var(--accent)}
+.menubtn .e{font-size:1.8rem} .menubtn .t{font-weight:700; margin-top:8px} .menubtn .d{font-size:.8rem; color:var(--ink2); margin-top:2px}
+.preset{min-width:64px; text-align:center}
+.preset.sel,.topicbtn.sel{background:linear-gradient(135deg,var(--accent),#067a55); color:#fff; border-color:transparent}
+.topicbtn{border:1px solid var(--line)}
+label.opt{display:flex; align-items:center; gap:8px; font-size:.95rem; cursor:pointer}
+.qtext{background:var(--card2); border-radius:12px; padding:18px; margin:14px 0; font-size:1.08rem; line-height:1.55}
+.qstim{background:#fff; color:#1c2340; border-radius:12px; padding:14px; margin:14px 0 0; text-align:center}
+.qstim table{margin:0 auto; border-collapse:collapse; color:#1c2340; font-size:.9rem}
+.qstim th,.qstim td{border:1px solid #9aa3c0; padding:5px 12px; text-align:center; color:#1c2340; text-transform:none; letter-spacing:0; font-size:.88rem}
+.qstim th{background:#eef0f8; font-weight:700}
+.qstim svg{max-width:100%; height:auto}
+.hardchip{background:linear-gradient(135deg,#b7431f,#e0703d); color:#fff}
+.anslist{display:grid; gap:10px}
+.ansbtn{display:flex; align-items:flex-start; gap:12px; text-align:left; font-size:.98rem; line-height:1.45; padding:13px 16px; border-radius:14px; border:2px solid var(--line); background:var(--card2); color:var(--ink); cursor:pointer; transition:all .15s}
+.ansbtn .ltr{font-weight:800; min-width:24px; color:var(--accent2)}
+.ansbtn:hover:not(:disabled){border-color:var(--accent2); transform:translateY(-1px)}
+.ansbtn.correct{background:rgba(0,214,143,.18); border-color:var(--good); animation:pop .3s ease}
+.ansbtn.correct .ltr{color:var(--good)}
+.ansbtn.wrong{background:rgba(255,94,122,.15); border-color:var(--bad); animation:shake .35s ease}
+.ansbtn.wrong .ltr{color:var(--bad)}
+.ansbtn.reveal{border-color:var(--good)}
+.ansbtn.reveal .ltr{color:var(--good)}
+@keyframes pop{50%{transform:scale(1.02)}}
+@keyframes shake{20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+.feedback{border-radius:14px; padding:16px; margin-top:14px; display:none}
+.feedback.good{background:rgba(0,214,143,.12); border:1px solid var(--good)}
+.feedback.bad{background:rgba(255,94,122,.12); border:1px solid var(--bad)}
+.feedback .fh{font-weight:800; font-size:1.05rem; margin-bottom:6px}
+.feedback .tag{display:inline-block; background:var(--card2); border-radius:99px; padding:3px 10px; font-size:.75rem; color:var(--ink2); margin-top:10px; margin-right:6px}
+.quizhead{display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap}
+.pbar{flex:1; min-width:120px; height:8px; background:var(--card2); border-radius:99px; overflow:hidden}
+.pbar>div{height:100%; background:linear-gradient(90deg,var(--accent),var(--accent2)); transition:width .3s}
+.streak{font-weight:800; color:var(--gold)}
+.timer{font-variant-numeric:tabular-nums; font-weight:800}
+.timer.low{color:var(--bad); animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.4}}
+.bigscore{font-size:3.2rem; font-weight:900; text-align:center; background:linear-gradient(135deg,var(--accent2),var(--gold)); -webkit-background-clip:text; background-clip:text; color:transparent}
+.confetti{text-align:center; font-size:2rem}
+.topicrow{display:flex; align-items:center; gap:10px; margin:8px 0}
+.topicrow .tl{width:170px; font-size:.85rem}
+.tbar{flex:1; height:16px; background:var(--bg2); border-radius:99px; overflow:hidden}
+.tbar>div{height:100%; border-radius:99px}
+.badgegrid{display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px}
+.badge{background:var(--card2); border-radius:12px; padding:12px; text-align:center; opacity:.35}
+.badge.on{opacity:1; border:1px solid var(--gold)}
+.badge .be{font-size:1.6rem} .badge .bn{font-weight:700; font-size:.85rem; margin-top:4px} .badge .bd{font-size:.7rem; color:var(--ink2)}
+table{width:100%; border-collapse:collapse; font-size:.92rem}
+th,td{padding:10px 8px; text-align:left; border-bottom:1px solid var(--line)}
+th{color:var(--ink2); font-size:.78rem; text-transform:uppercase; letter-spacing:.05em}
+tr.me{background:rgba(10,168,118,.15)}
+.rank1{color:var(--gold); font-weight:900} .rank2{color:#c0c8e8; font-weight:800} .rank3{color:#cd9b6a; font-weight:800}
+.newbadge{background:rgba(255,206,84,.12); border:1px solid var(--gold); border-radius:12px; padding:10px 14px; margin-top:10px; display:flex; gap:10px; align-items:center}
+.subselect{max-height:200px; overflow-y:auto; border:1px solid var(--line); border-radius:10px; padding:10px; margin-top:8px}
+.center{text-align:center}
+a.back{color:var(--accent2); cursor:pointer; font-size:.9rem; text-decoration:none}
+.bigstat{font-size:3rem; font-weight:900; text-align:center; color:var(--accent2)}
+/* exam palette + review */
+.expalette{display:grid; grid-template-columns:repeat(auto-fill,minmax(38px,1fr)); gap:6px; margin-top:6px}
+.pcell{aspect-ratio:1; border:1px solid var(--line); border-radius:8px; background:var(--card2); color:var(--ink); font-weight:700; font-size:.85rem; cursor:pointer}
+.pcell.done{background:rgba(10,168,118,.35); border-color:var(--accent)}
+.pcell.cur{outline:2px solid var(--accent2)}
+.ansbtn.sel{border-color:var(--accent2); background:rgba(94,230,176,.15)}
+.pauseveil{position:fixed; inset:0; background:rgba(8,20,16,.92); display:none; align-items:center; justify-content:center; z-index:50}
+.pauseveil.on{display:flex}
+.revq{border:1px solid var(--line); border-radius:12px; padding:14px; margin-bottom:10px}
+.revq .verdict{font-weight:700; margin-bottom:4px}
+.band{font-size:1.3rem; font-weight:800}
+/* short answer & peer marking */
+.markchip{background:var(--card2); border:1px solid var(--gold); color:var(--gold); border-radius:999px; padding:5px 14px; font-size:.85rem; font-weight:700}
+textarea{background:var(--bg2); border:1px solid var(--line); color:var(--ink); border-radius:10px; padding:12px; font-size:1rem; width:100%; font-family:inherit; min-height:160px; resize:vertical}
+textarea:focus{outline:2px solid var(--accent)}
+.steps{font-size:.92rem; line-height:1.6; color:var(--ink2)}
+details.rev{border:1px solid var(--line); border-radius:10px; padding:8px 12px; margin-top:8px; background:var(--card2)}
+details.rev summary{cursor:pointer; font-weight:600; font-size:.9rem}
+details.rev pre{white-space:pre-wrap; font-family:inherit; font-size:.9rem; line-height:1.5; margin-top:8px; color:var(--ink)}
+.answerbox{background:#fff; color:#1c2340; border-radius:10px; padding:12px; font-size:.95rem; line-height:1.55; white-space:pre-wrap}
+.bigmark{font-size:2.4rem; text-align:center}
+.sarowb{display:flex; justify-content:space-between; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid var(--line)}
+.sarowb .lbl{font-weight:600}
+.awaiting{background:#3d2f00; color:var(--gold); border-radius:999px; padding:2px 10px; font-size:.75rem; font-weight:700}
+.selfmarks{display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin-top:10px}
+.selfmarks .btn{min-width:48px; font-size:1.1rem; font-weight:800}
+.spinner{width:34px; height:34px; border:3px solid var(--line); border-top-color:var(--accent); border-radius:50%; margin:0 auto 12px; animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="localBanner" class="banner">⚠️ Practice mode — results are saved on this device only. Ask your teacher if scores should be syncing.</div>
+
+  <!-- ============ LOGIN ============ -->
+  <div id="scr-login" class="screen active">
+    <div class="center" style="padding:26px 0 18px">
+      <div style="font-size:2.6rem">📈</div>
+      <h1>Preliminary Economics</h1>
+      <div class="muted">Quiz Arena · 620 syllabus questions · 🔥 Hard Mode</div>
+    </div>
+    <div class="card" id="loginStep1">
+      <h2>Who's playing?</h2>
+      <input type="text" id="nameSearch" placeholder="Search your name..." style="margin-bottom:12px">
+      <div class="namegrid" id="nameGrid"></div>
+      <p class="muted" style="margin-top:12px">Name not listed? Ask your teacher to add you.</p>
+    </div>
+    <div class="card" id="loginStep2" style="display:none">
+      <a class="back" onclick="backToNames()">← back</a>
+      <h2 id="pinTitle" style="margin-top:10px"></h2>
+      <p class="muted" id="pinSub"></p>
+      <div class="pinrow">
+        <input class="pinbox" maxlength="1" inputmode="numeric" pattern="[0-9]">
+        <input class="pinbox" maxlength="1" inputmode="numeric" pattern="[0-9]">
+        <input class="pinbox" maxlength="1" inputmode="numeric" pattern="[0-9]">
+        <input class="pinbox" maxlength="1" inputmode="numeric" pattern="[0-9]">
+      </div>
+      <p id="pinErr" style="color:var(--bad); text-align:center; display:none">Wrong PIN — try again</p>
+    </div>
+  </div>
+
+  <!-- ============ HOME ============ -->
+  <div id="scr-home" class="screen">
+    <div class="topbar">
+      <div><h1 id="homeName"></h1><div class="muted" id="homeLevel"></div></div>
+      <div class="row">
+        <span class="chip" id="homeXp"></span>
+        <button class="btn small ghost" onclick="logout()">Log out</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <span class="muted" id="xpLabel"></span><span class="muted" id="xpNext"></span>
+      </div>
+      <div class="xpbar"><div id="xpFill" style="width:0%"></div></div>
+    </div>
+    <div class="card"><div class="statgrid" id="homeStats"></div></div>
+    <div class="menu">
+      <button class="menubtn" onclick="showSetup('quiz')"><div class="e">🚀</div><div class="t">Start Quiz</div><div class="d">Random syllabus questions</div></button>
+      <button class="menubtn" onclick="showSetup('hard')"><div class="e">🔥</div><div class="t">Hard Mode</div><div class="d">Graphs, calculations & tricky concepts · double XP</div></button>
+      <button class="menubtn" onclick="showSetupSA()"><div class="e">✍️</div><div class="t">Short Answer</div><div class="d">Write answers · your teacher marks them</div></button>
+      <button class="menubtn" onclick="showMyAnswers()"><div class="e">📮</div><div class="t">My Answers</div><div class="d" id="myAnsDesc">Marks & feedback on your writing</div></button>
+      <button class="menubtn" onclick="showPeer()"><div class="e">⚖️</div><div class="t">Peer Marking</div><div class="d" id="peerDesc">Mark a classmate's answer</div></button>
+      <button class="menubtn" onclick="startMistakes()"><div class="e">🔁</div><div class="t">My Mistakes</div><div class="d" id="mistakeCount">Retry questions you got wrong</div></button>
+      <button class="menubtn" onclick="showDaily()"><div class="e">📆</div><div class="t">Daily Challenge</div><div class="d" id="dailyDesc">5 questions · same for everyone</div></button>
+      <button class="menubtn" onclick="showSurvival()"><div class="e">💀</div><div class="t">Survival</div><div class="d">One wrong answer ends the run</div></button>
+      <button class="menubtn" onclick="showExam()"><div class="e">📄</div><div class="t">Exam Simulation</div><div class="d">20 questions · 20 minutes · HSC band</div></button>
+      <button class="menubtn" onclick="showLeaderboard()"><div class="e">🏆</div><div class="t">Leaderboard</div><div class="d">Class rankings</div></button>
+      <button class="menubtn" onclick="showProgress()"><div class="e">📈</div><div class="t">My Progress</div><div class="d">Scores, topics & badges</div></button>
+    </div>
+  </div>
+
+  <!-- ============ SETUP ============ -->
+  <div id="scr-setup" class="screen">
+    <a class="back" onclick="go('home')">← home</a>
+    <h1 style="margin:10px 0 16px" id="setupTitle">Set up your quiz</h1>
+    <div class="card">
+      <h2>How many questions?</h2>
+      <div class="row">
+        <button class="btn preset" data-n="5">5</button>
+        <button class="btn preset sel" data-n="10">10</button>
+        <button class="btn preset" data-n="20">20</button>
+        <input type="number" id="customN" min="1" max="620" placeholder="Custom" style="width:110px">
+      </div>
+      <p class="muted" style="margin-top:8px" id="poolInfo"></p>
+    </div>
+    <div class="card">
+      <h2>Topics <span class="muted" style="font-weight:400">(leave all off for fully random)</span></h2>
+      <div class="row" id="topicBtns"></div>
+      <div id="subWrap" style="display:none">
+        <p class="muted" style="margin-top:12px">Narrow to syllabus areas (optional):</p>
+        <div class="subselect" id="subList"></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Timer</h2>
+      <label class="opt"><input type="checkbox" id="timerOn"> Exam pace — <span id="timerDesc"></span></label>
+    </div>
+    <div class="center" style="padding:6px 0 30px">
+      <button class="btn primary" style="font-size:1.15rem; padding:16px 44px" onclick="startQuiz()">Start! 🚀</button>
+    </div>
+  </div>
+
+  <!-- ============ QUIZ ============ -->
+  <div id="scr-quiz" class="screen">
+    <div class="quizhead" style="margin-bottom:12px">
+      <span class="chip" id="qCounter"></span>
+      <div class="pbar"><div id="qProgress"></div></div>
+      <span class="chip streak" id="qStreak" style="display:none"></span>
+      <span class="chip timer" id="qTimer" style="display:none"></span>
+      <button class="btn small ghost" onclick="quitQuiz()">Quit</button>
+    </div>
+    <div class="card" style="padding:14px">
+      <div class="muted" id="qMeta"></div>
+      <div class="qstim" id="qStim" style="display:none"></div>
+      <div class="qtext" id="qText"></div>
+      <div class="anslist" id="ansList"></div>
+      <div class="feedback" id="qFeedback">
+        <div class="fh" id="fbHead"></div>
+        <div id="fbExpl" style="font-size:.95rem; line-height:1.5"></div>
+        <div id="fbTags"></div>
+        <div class="center" style="margin-top:14px">
+          <button class="btn primary" id="nextBtn" onclick="nextQuestion()">Next →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ RESULT ============ -->
+  <div id="scr-result" class="screen">
+    <div class="card center" style="padding:30px">
+      <div class="confetti" id="resEmoji"></div>
+      <div class="bigscore" id="resScore"></div>
+      <div class="muted" id="resSub"></div>
+      <div id="resXp" style="margin-top:10px; font-weight:700; color:var(--accent2)"></div>
+      <div id="resBadges"></div>
+    </div>
+    <div class="card" id="resTopics"></div>
+    <div class="center row" style="justify-content:center; padding-bottom:30px">
+      <button class="btn primary" onclick="showSetup('quiz')">Play again</button>
+      <button class="btn" onclick="renderHome();go('home')">Home</button>
+    </div>
+  </div>
+
+  <!-- ============ LEADERBOARD ============ -->
+  <div id="scr-board" class="screen">
+    <a class="back" onclick="go('home')">← home</a>
+    <h1 style="margin:10px 0 16px">🏆 Leaderboard</h1>
+    <div class="card" style="overflow-x:auto" id="boardTable">Loading…</div>
+  </div>
+
+  <!-- ============ PROGRESS ============ -->
+  <div id="scr-progress" class="screen">
+    <a class="back" onclick="go('home')">← home</a>
+    <h1 style="margin:10px 0 16px">📈 My Progress</h1>
+    <div class="card"><h2>Score history</h2><canvas id="progChart" height="120"></canvas><p class="muted" id="progNone" style="display:none">Complete a quiz to see your progress here.</p></div>
+    <div class="card"><h2>Topic strength</h2><div id="progTopics"></div></div>
+    <div class="card"><h2>Weakest syllabus areas</h2><div id="progWeak"></div></div>
+    <div class="card"><h2>Badges</h2><div class="badgegrid" id="progBadges"></div></div>
+  </div>
+
+  <!-- ============ DAILY CHALLENGE ============ -->
+  <div id="scr-daily" class="screen">
+    <a class="back" onclick="go('home')">← home</a>
+    <h1 style="margin:10px 0 16px">📆 Daily Challenge</h1>
+    <div class="card" id="dailyCard"></div>
+    <div class="card"><h2>Today's board</h2><div id="dailyBoard"></div></div>
+  </div>
+
+  <!-- ============ SURVIVAL ============ -->
+  <div id="scr-survival" class="screen">
+    <a class="back" onclick="go('home')">← home</a>
+    <h1 style="margin:10px 0 16px">💀 Survival</h1>
+    <div class="card" id="survCard"></div>
+    <div class="card"><h2>Longest runs</h2><div id="survBoard"></div></div>
+  </div>
+
+  <!-- ============ EXAM INTRO ============ -->
+  <div id="scr-examintro" class="screen">
+    <a class="back" onclick="go('home')">← home</a>
+    <h1 style="margin:10px 0 16px">📄 Exam Simulation</h1>
+    <div class="card">
+      <p>A Section-I-style paper: <b>20 questions in 20 minutes</b>. Move freely between questions, flag blanks, and submit when ready — you'll get a mark, an indicative HSC band and a full worked review.</p>
+      <div class="center" style="margin-top:16px"><button class="btn primary" style="padding:14px 36px; font-size:1.05rem" onclick="startExam()">Start the paper 📄</button></div>
+    </div>
+    <div class="card" id="examHistory"></div>
+  </div>
+
+  <!-- ============ EXAM ============ -->
+  <div id="scr-exam" class="screen">
+    <div class="quizhead" style="margin-bottom:12px">
+      <span class="chip" id="exCounter"></span>
+      <div class="pbar"><div id="exProgress"></div></div>
+      <span class="chip timer" id="exTimer"></span>
+      <button class="btn small ghost" onclick="pauseExam()">Pause</button>
+      <button class="btn small ghost" onclick="quitExam()">Quit</button>
+    </div>
+    <div class="card" style="padding:14px">
+      <div class="muted" id="exMeta"></div>
+      <div class="qstim" id="exStim" style="display:none"></div>
+      <div class="qtext" id="exText"></div>
+      <div class="anslist" id="exAns"></div>
+      <div class="row" style="justify-content:space-between; margin-top:14px">
+        <button class="btn ghost small" onclick="clearExamAnswer()">Clear</button>
+        <div class="row">
+          <button class="btn small" onclick="examNav(-1)">← Prev</button>
+          <button class="btn small" onclick="examNav(1)">Next →</button>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Question palette</h2>
+      <div class="expalette" id="exPalette"></div>
+      <div class="center" style="margin-top:16px"><button class="btn primary" onclick="submitExam(false)">Submit paper</button></div>
+    </div>
+  </div>
+
+  <!-- ============ EXAM RESULT ============ -->
+  <div id="scr-examresult" class="screen">
+    <div class="card center" style="padding:30px">
+      <div class="confetti" id="exResEmoji"></div>
+      <div class="bigscore" id="exResScore"></div>
+      <div class="muted" id="exResSub"></div>
+      <div class="band" id="exResBand" style="margin-top:8px"></div>
+      <div id="exResXp" style="margin-top:10px; font-weight:700; color:var(--accent2)"></div>
+      <div id="exResBadges"></div>
+    </div>
+    <div class="card" id="exResTopics"></div>
+    <div class="card"><h2>Worked review</h2><div id="exResReview"></div></div>
+    <div class="center row" style="justify-content:center; padding-bottom:30px">
+      <button class="btn primary" onclick="showExam()">Another paper</button>
+      <button class="btn" onclick="renderHome();go('home')">Home</button>
+    </div>
+  </div>
+
+  <!-- ============ SHORT ANSWER SETUP ============ -->
+  <div id="scr-sasetup" class="screen">
+    <a class="back" onclick="go('home')">← home</a>
+    <h1 style="margin:10px 0 4px">✍️ Short Answer</h1>
+    <p class="muted" style="margin-bottom:16px">HSC-style Section II questions. Write your answer, hand it in, and your teacher marks it against the official criteria.</p>
+    <div class="card">
+      <h2>How many questions?</h2>
+      <div class="row" id="saPresets">
+        <button class="btn preset sel" data-n="1">1</button>
+        <button class="btn preset" data-n="2">2</button>
+        <button class="btn preset" data-n="3">3</button>
+        <button class="btn preset" data-n="5">5</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Topics <span class="muted" style="font-weight:400">(leave all off for any topic)</span></h2>
+      <div class="row" id="saTopicBtns"></div>
+    </div>
+    <div class="card">
+      <h2>Question size</h2>
+      <div class="row" id="saMarksBtns">
+        <button class="btn topicbtn sel" data-m="any">Any</button>
+        <button class="btn topicbtn" data-m="short">1–3 marks</button>
+        <button class="btn topicbtn" data-m="mid">4 marks</button>
+        <button class="btn topicbtn" data-m="long">5–6 marks</button>
+      </div>
+      <p class="muted" style="margin-top:10px" id="saPoolInfo"></p>
+    </div>
+    <div class="center" style="padding:6px 0 30px">
+      <button class="btn primary" style="font-size:1.15rem; padding:16px 44px" onclick="startSA()">Start! ✍️</button>
+    </div>
+  </div>
+
+  <!-- ============ SHORT ANSWER QUESTION ============ -->
+  <div id="scr-sa" class="screen">
+    <div class="quizhead" style="margin-bottom:12px">
+      <span class="chip" id="saCounter"></span>
+      <div class="pbar"><div id="saProgress"></div></div>
+      <span class="chip" id="saMarksSoFar" style="display:none"></span>
+      <button class="btn small ghost" onclick="quitSA()">Quit</button>
+    </div>
+    <div class="card" style="padding:14px">
+      <div class="row" style="justify-content:space-between">
+        <div class="muted" id="saMeta"></div>
+        <span class="markchip" id="saMarkChip"></span>
+      </div>
+      <div class="qstim" id="saStim" style="display:none"></div>
+      <div class="qtext" id="saQText"></div>
+
+      <div id="saStepWrite">
+        <p class="steps">Answer the verb in the question directly, using economic terminology and, where useful, a diagram (describe it in words). <b>Your teacher marks it</b> and you'll see the mark and feedback in "My Answers".</p>
+        <textarea id="saTyped" placeholder="Type your answer here..." style="margin-top:12px"></textarea>
+        <div class="row" style="justify-content:space-between; margin-top:8px">
+          <span class="muted" id="saWordCount">0 words</span>
+          <span class="muted" id="saGuide"></span>
+        </div>
+        <div class="center" style="margin-top:12px">
+          <button class="btn primary" onclick="saSubmitTyped()">Hand in for marking ✓</button>
+        </div>
+        <details class="rev" style="margin-top:14px"><summary>Stuck? Show what the top band is looking for</summary><pre id="saHintVerb"></pre></details>
+      </div>
+
+      <div id="saStepMarking" style="display:none; text-align:center; padding:26px 0">
+        <div class="spinner"></div>
+        <div style="font-weight:700">Handing in your answer…</div>
+        <div class="muted" style="margin-top:4px">Sending it to your teacher's marking queue</div>
+      </div>
+
+      <div id="saStepResult" style="display:none">
+        <div class="feedback good" style="display:block">
+          <div class="bigmark">📮</div>
+          <div class="fh center">Handed in</div>
+          <div class="center" id="saFbXp" style="color:var(--accent2); font-weight:700; margin:8px 0"></div>
+          <div class="center muted" id="saFbText" style="font-size:.95rem; line-height:1.55"></div>
+          <div id="saFbReveals" style="margin-top:12px"></div>
+          <div class="center" style="margin-top:14px">
+            <button class="btn primary" id="saNextBtn" onclick="saNext()">Next →</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="saStepError" style="display:none">
+        <div class="feedback bad" style="display:block">
+          <div class="fh">⚠️ Couldn't hand that in</div>
+          <div id="saErrText" style="font-size:.95rem"></div>
+          <div class="center" style="margin-top:14px">
+            <button class="btn" onclick="saShowStep('saStepWrite')">← Back to my answer</button>
+            <button class="btn primary" onclick="saSubmitTyped()">Try again</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ SHORT ANSWER RESULT ============ -->
+  <div id="scr-saresult" class="screen">
+    <div class="card center" style="padding:30px">
+      <div class="confetti" id="saResEmoji"></div>
+      <div class="bigscore" id="saResScore"></div>
+      <div class="muted" id="saResSub"></div>
+      <div id="saResXp" style="margin-top:10px; font-weight:700; color:var(--accent2)"></div>
+      <div id="saResBadges"></div>
+    </div>
+    <div class="card" id="saResList"></div>
+    <div class="center row" style="justify-content:center; padding-bottom:30px">
+      <button class="btn primary" onclick="showSetupSA()">Write more</button>
+      <button class="btn" onclick="showMyAnswers()">My Answers</button>
+      <button class="btn" onclick="renderHome();go('home')">Home</button>
+    </div>
+  </div>
+
+  <!-- ============ MY ANSWERS ============ -->
+  <div id="scr-myanswers" class="screen">
+    <a class="back" onclick="go('home')">← home</a>
+    <h1 style="margin:10px 0 4px">📮 My Answers</h1>
+    <p class="muted" style="margin-bottom:16px">Everything you've handed in. Marks appear here once your teacher has marked them.</p>
+    <div class="card" id="myAnswersBody">Loading…</div>
+  </div>
+
+  <!-- ============ PEER MARKING INTRO ============ -->
+  <div id="scr-peerintro" class="screen">
+    <a class="back" onclick="go('home')">← home</a>
+    <h1 style="margin:10px 0 4px">⚖️ Peer Marking</h1>
+    <p class="muted" style="margin-bottom:16px">Mark a classmate's answer against the official criteria. The closer to your teacher's mark, the more XP you earn.</p>
+    <div class="card" id="peerStats"></div>
+    <div class="card">
+      <h2>How the XP works</h2>
+      <div class="steps">
+        <p><b>🎯 Exactly right — 30 XP.</b> Same mark as the teacher.</p>
+        <p><b>👏 One mark out — 15 XP.</b></p>
+        <p><b>🤏 Two marks out — 5 XP.</b></p>
+        <p>Answers are anonymous, you'll never be given your own work, and only answers your teacher has already marked appear here.</p>
+      </div>
+    </div>
+    <div class="center" style="padding:6px 0 30px">
+      <button class="btn primary" style="font-size:1.15rem; padding:16px 44px" onclick="startPeer()" id="peerStartBtn">Start marking ⚖️</button>
+    </div>
+  </div>
+
+  <div id="scr-peer" class="screen">
+    <div class="quizhead" style="margin-bottom:12px">
+      <span class="chip" id="peerCounter"></span>
+      <div class="pbar"><div id="peerProgress"></div></div>
+      <span class="chip" id="peerXpChip" style="display:none"></span>
+      <button class="btn small ghost" onclick="quitPeer()">Quit</button>
+    </div>
+    <div class="card" style="padding:14px">
+      <div class="row" style="justify-content:space-between">
+        <div class="muted" id="peerMeta"></div>
+        <span class="markchip" id="peerMarkChip"></span>
+      </div>
+      <div class="qstim" id="peerStim" style="display:none"></div>
+      <div class="qtext" id="peerQText"></div>
+
+      <div id="peerStepMark">
+        <h2 style="margin-top:14px">A classmate's answer</h2>
+        <div class="answerbox" id="peerAnswer"></div>
+        <details class="rev" open style="margin-top:12px"><summary>Marking guideline</summary><pre id="peerCriteria"></pre></details>
+        <details class="rev"><summary>Sample answer</summary><pre id="peerSample"></pre></details>
+        <p style="margin-top:14px; font-weight:600; text-align:center">What mark would you give it?</p>
+        <div class="selfmarks" id="peerMarkBtns"></div>
+      </div>
+
+      <div id="peerStepResult" style="display:none">
+        <div class="feedback" id="peerFb" style="display:block">
+          <div class="bigmark" id="peerFbMark"></div>
+          <div class="center" id="peerFbVerdict" style="font-weight:700; margin-bottom:6px"></div>
+          <div class="center" id="peerFbXp" style="color:var(--accent2); font-weight:700; margin-bottom:10px"></div>
+          <div id="peerFbTeacher" style="font-size:.95rem; line-height:1.55"></div>
+          <div id="peerFbReveals"></div>
+          <div class="center" style="margin-top:14px">
+            <button class="btn primary" id="peerNextBtn" onclick="peerNext()">Next →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="scr-peerresult" class="screen">
+    <div class="card center" style="padding:30px">
+      <div class="confetti" id="peerResEmoji"></div>
+      <div class="bigscore" id="peerResScore"></div>
+      <div class="muted" id="peerResSub"></div>
+      <div id="peerResXp" style="margin-top:10px; font-weight:700; color:var(--accent2)"></div>
+      <div id="peerResBadges"></div>
+    </div>
+    <div class="card" id="peerResList"></div>
+    <div class="center row" style="justify-content:center; padding-bottom:30px">
+      <button class="btn primary" onclick="showPeer()">Mark more</button>
+      <button class="btn" onclick="renderHome();go('home')">Home</button>
+    </div>
+  </div>
+</div>
+
+<div class="pauseveil" id="exPauseVeil">
+  <div class="card center" style="max-width:340px">
+    <div style="font-size:2rem">⏸</div>
+    <h2 style="margin:8px 0">Paper paused</h2>
+    <p class="muted">The clock is stopped. The questions are hidden until you resume.</p>
+    <button class="btn primary" style="margin-top:14px" onclick="resumeExam()">Resume</button>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script src="syllabus.js"></script>
+<script src="data.js"></script>
+<script src="data-sa.js"></script>
+<script src="store.js"></script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const TOPIC_COLORS = {
+  'Introduction to Economics':'var(--t1)','Consumers and Business':'var(--t2)','Markets':'var(--t3)',
+  'Labour Markets':'var(--t4)','Financial Markets':'var(--t5)','Government and the Economy':'var(--t6)'};
+const LETTERS = ['A','B','C','D'];
+let me = null;           // current student record
+let roster = [];
+let pendingName = null, pinMode = 'enter', firstPin = null;
+let quiz = null;         // active quiz state
+
+// ---------- boot ----------
+(async function boot(){
+  const cloud = Store.init();
+  if (!cloud) $('localBanner').style.display = 'block';
+  $('timerDesc').textContent = QUIZ_OPTIONS.secondsPerQuestion + 's per question';
+  roster = await Store.getRoster();
+  const removed = await Store.getRemoved();
+  roster = roster.filter(n => !removed.includes(n));
+  renderNames(roster);
+  const saved = sessionStorage.getItem('pec_login');
+  if (saved) {
+    const s = await Store.getStudent(saved);
+    if (s) { me = s; renderHome(); go('home'); }
+  }
+})();
+
+function go(name){
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  $('scr-' + name).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+// ---------- login ----------
+function renderNames(list){
+  $('nameGrid').innerHTML = list.map(n => `<button class="namebtn" onclick="pickName(${JSON.stringify(n).replace(/"/g,'&quot;')})">${n}</button>`).join('') || '<p class="muted">No students yet — the teacher adds names in config.js or the dashboard.</p>';
+}
+$('nameSearch').addEventListener('input', e => {
+  const q = e.target.value.toLowerCase();
+  renderNames(roster.filter(n => n.toLowerCase().includes(q)));
+});
+async function pickName(name){
+  pendingName = name;
+  const existing = await Store.getStudent(name);
+  if (existing && existing.pin) {
+    pinMode = 'enter';
+    $('pinTitle').textContent = 'Hi ' + name.split(' ')[0] + '! Enter your PIN';
+    $('pinSub').textContent = '';
+  } else {
+    pinMode = 'create';
+    firstPin = null;
+    $('pinTitle').textContent = 'Welcome ' + name.split(' ')[0] + '! Create a 4-digit PIN';
+    $('pinSub').textContent = "You'll use this PIN every time you log in — pick something you'll remember.";
+  }
+  $('pinErr').style.display = 'none';
+  $('loginStep1').style.display = 'none';
+  $('loginStep2').style.display = 'block';
+  clearPins();
+}
+function backToNames(){ $('loginStep2').style.display='none'; $('loginStep1').style.display='block'; }
+const pinBoxes = [...document.querySelectorAll('.pinbox')];
+function clearPins(){ pinBoxes.forEach(b => b.value=''); pinBoxes[0].focus(); }
+pinBoxes.forEach((box,i) => {
+  box.addEventListener('input', () => {
+    box.value = box.value.replace(/\D/g,'');
+    if (box.value && i < 3) pinBoxes[i+1].focus();
+    if (pinBoxes.every(b => b.value)) submitPin();
+  });
+  box.addEventListener('keydown', e => { if (e.key==='Backspace' && !box.value && i>0) pinBoxes[i-1].focus(); });
+});
+async function submitPin(){
+  const pin = pinBoxes.map(b => b.value).join('');
+  if (pin.length !== 4) return;
+  if (pinMode === 'create') {
+    if (!firstPin) {
+      firstPin = pin;
+      $('pinTitle').textContent = 'Type it once more to confirm';
+      clearPins(); return;
+    }
+    if (pin !== firstPin) {
+      firstPin = null;
+      $('pinTitle').textContent = "They didn't match — create a 4-digit PIN";
+      clearPins(); return;
+    }
+    let s = await Store.getStudent(pendingName) || Store.blankStudent(pendingName);
+    s.pin = pinHash(pin);
+    await Store.saveStudent(pendingName, s);
+    me = s;
+  } else {
+    const s = await Store.getStudent(pendingName);
+    if (!s || s.pin !== pinHash(pin)) { $('pinErr').style.display='block'; clearPins(); return; }
+    me = s;
+  }
+  sessionStorage.setItem('pec_login', pendingName);
+  renderHome(); go('home');
+}
+function logout(){ me = null; sessionStorage.removeItem('pec_login'); backToNames(); go('login'); }
+
+// ---------- home ----------
+function renderHome(){
+  const lv = levelFromXp(me.xp);
+  $('homeName').textContent = me.name;
+  $('homeLevel').textContent = 'Level ' + lv + ' · ' + levelName(lv);
+  $('homeXp').textContent = me.xp + ' XP';
+  $('xpLabel').textContent = 'Level ' + lv;
+  $('xpNext').textContent = levelProgress(me.xp) + ' / 300 XP to level ' + (lv+1);
+  $('xpFill').style.width = (levelProgress(me.xp)/300*100) + '%';
+  const t = me.totals;
+  const acc = t.answered ? Math.round(t.correct/t.answered*100) : 0;
+  $('homeStats').innerHTML =
+    stat(me.attempts.length,'Quizzes') + stat(t.answered,'Questions') +
+    stat(acc + '%','Accuracy') + stat(me.bestStreak,'Best streak') +
+    stat(me.badges.length + '/' + BADGES.length,'Badges');
+  $('mistakeCount').textContent = me.wrong.length ? me.wrong.length + ' questions to conquer' : 'Nothing to fix — nice!';
+}
+function stat(v,l){ return `<div class="stat"><div class="v">${v}</div><div class="l">${l}</div></div>`; }
+
+// ---------- setup ----------
+let sel = { n: 10, topics: new Set(), subs: new Set(), mode: 'quiz' };
+function showSetup(mode){
+  sel.mode = mode;
+  $('setupTitle').textContent = mode === 'hard' ? '🔥 Set up your Hard Mode quiz' : 'Set up your quiz';
+  $('timerDesc').textContent = (mode === 'hard' ? (QUIZ_OPTIONS.hardSecondsPerQuestion || 120) : QUIZ_OPTIONS.secondsPerQuestion) + 's per question';
+  if (!$('topicBtns').innerHTML) {
+    $('topicBtns').innerHTML = Object.keys(SYLLABUS).map(t =>
+      `<button class="btn topicbtn" data-t="${t}">${t}</button>`).join('');
+    document.querySelectorAll('.topicbtn').forEach(b => b.addEventListener('click', () => {
+      const t = b.dataset.t;
+      if (sel.topics.has(t)) { sel.topics.delete(t); b.classList.remove('sel'); }
+      else { sel.topics.add(t); b.classList.add('sel'); }
+      renderSubs(); updatePool();
+    }));
+    document.querySelectorAll('.preset').forEach(b => b.addEventListener('click', () => {
+      document.querySelectorAll('.preset').forEach(x => x.classList.remove('sel'));
+      b.classList.add('sel'); sel.n = +b.dataset.n; $('customN').value = '';
+    }));
+    $('customN').addEventListener('input', () => {
+      const v = Math.max(1, Math.min(QUESTIONS.length, +$('customN').value || 0));
+      if (v) { sel.n = v; document.querySelectorAll('.preset').forEach(x => x.classList.remove('sel')); }
+    });
+  }
+  updatePool();
+  go('setup');
+}
+function renderSubs(){
+  if (!sel.topics.size) { $('subWrap').style.display='none'; sel.subs.clear(); return; }
+  $('subWrap').style.display = 'block';
+  let html = '';
+  for (const t of sel.topics) {
+    for (const s of SYLLABUS[t]) {
+      const key = t + '|' + s;
+      html += `<label class="opt"><input type="checkbox" data-k="${key}" ${sel.subs.has(key)?'checked':''} onchange="toggleSub(this)"> <span style="color:${TOPIC_COLORS[t]}">●</span> ${s} <span class="muted">(${t})</span></label>`;
+    }
+  }
+  $('subList').innerHTML = html;
+  [...sel.subs].forEach(k => { if (!sel.topics.has(k.split('|')[0])) sel.subs.delete(k); });
+}
+function toggleSub(cb){ cb.checked ? sel.subs.add(cb.dataset.k) : sel.subs.delete(cb.dataset.k); updatePool(); }
+function filteredPool(){
+  const wantHard = sel.mode === 'hard';
+  return QUESTIONS.filter(q => {
+    if ((q.diff === 'hard') !== wantHard) return false;
+    if (sel.topics.size && !sel.topics.has(q.topic)) return false;
+    if (sel.subs.size) {
+      const keys = q.subs.map(s => q.topic + '|' + s);
+      if (!keys.some(k => sel.subs.has(k))) return false;
+    }
+    return true;
+  });
+}
+function updatePool(){
+  const pool = filteredPool();
+  $('poolInfo').textContent = pool.length + ' questions match your filters';
+}
+
+// ---------- quiz engine ----------
+function smartPick(pool, n){
+  // prioritise unseen, then least-seen, then least-recently-seen; shuffle within groups
+  const rnd = () => Math.random() - .5;
+  const scored = pool.map(q => ({q,
+    seen: me.seen[q.id] || 0,
+    last: (me.lastSeen && me.lastSeen[q.id]) || 0,
+    r: Math.random()
+  }));
+  scored.sort((a,b) => a.seen - b.seen || a.last - b.last || a.r - b.r);
+  return scored.slice(0, n).map(x => x.q).sort(rnd);
+}
+function startQuiz(){
+  const pool = filteredPool();
+  if (!pool.length) { alert('No questions match those filters — widen them a little.'); return; }
+  const n = Math.min(sel.n, pool.length);
+  launchQuiz(smartPick(pool, n), sel.mode, $('timerOn').checked);
+}
+function startMistakes(){
+  if (!me.wrong.length) { alert("No mistakes to retry — you're all caught up! 🎉"); return; }
+  const pool = QUESTIONS.filter(q => me.wrong.includes(q.id));
+  const picked = smartPick(pool, Math.min(pool.length, 20));
+  launchQuiz(picked, 'mistakes', false);
+}
+function launchQuiz(questions, mode, timed, extra){
+  quiz = { qs: questions, i: 0, correct: 0, streak: 0, bestStreak: 0, xp: 0, bonus: 0,
+           mode, timed, t0: Date.now(), dead: false, hardStreak: 0,
+           topics: {}, subs: {}, answers: [], order: null, ...(extra || {}) };
+  $('qStreak').style.display = 'none';
+  $('qTimer').style.display = timed ? 'inline-block' : 'none';
+  go('quiz');
+  showQuestion();
+}
+let tickHandle = null, timeLeft = 0;
+function showQuestion(){
+  const q = quiz.qs[quiz.i];
+  const surv = quiz.mode === 'survival';
+  $('qCounter').textContent = surv ? '💀 ' + (quiz.i+1) : (quiz.i+1) + ' / ' + quiz.qs.length;
+  $('qProgress').style.width = (surv ? Math.min(quiz.i * 4, 100) : quiz.i / quiz.qs.length * 100) + '%';
+  $('qMeta').innerHTML = q.topic + (q.diff === 'hard' ? ' · <span class="chip hardchip" style="padding:2px 10px">🔥 HARD · 2× XP</span>' : '');
+  const st = $('qStim');
+  if (q.stim) { st.innerHTML = q.stim; st.style.display = 'block'; }
+  else { st.innerHTML = ''; st.style.display = 'none'; }
+  $('qText').textContent = q.q;
+  // shuffle option display order
+  quiz.order = [0,1,2,3].sort(() => Math.random() - .5);
+  $('ansList').innerHTML = quiz.order.map((orig, pos) =>
+    `<button class="ansbtn" data-pos="${pos}"><span class="ltr">${LETTERS[pos]}</span><span>${q.opts[orig]}</span></button>`).join('');
+  document.querySelectorAll('.ansbtn').forEach(b => b.addEventListener('click', () => answer(+b.dataset.pos)));
+  $('qFeedback').style.display = 'none';
+  $('qFeedback').className = 'feedback';
+  if (quiz.timed) {
+    timeLeft = quiz.mode === 'hard' ? (QUIZ_OPTIONS.hardSecondsPerQuestion || 120) : QUIZ_OPTIONS.secondsPerQuestion;
+    updateTimer();
+    clearInterval(tickHandle);
+    tickHandle = setInterval(() => {
+      timeLeft--;
+      updateTimer();
+      if (timeLeft <= 0) { clearInterval(tickHandle); answer(null); }
+    }, 1000);
+  }
+}
+function updateTimer(){
+  const t = $('qTimer');
+  t.textContent = '⏱ ' + timeLeft + 's';
+  t.classList.toggle('low', timeLeft <= 15);
+}
+function answer(pos){
+  if (!quiz || $('qFeedback').style.display === 'block') return;
+  clearInterval(tickHandle);
+  const q = quiz.qs[quiz.i];
+  const correctPos = quiz.order.indexOf(q.ans);
+  const right = pos !== null && pos === correctPos;
+  document.querySelectorAll('.ansbtn').forEach(b => {
+    b.disabled = true;
+    const p = +b.dataset.pos;
+    if (p === pos) b.classList.add(right ? 'correct' : 'wrong');
+    else if (p === correctPos) b.classList.add('reveal');
+  });
+  // record
+  quiz.answers.push({id: q.id, right});
+  const tt = quiz.topics[q.topic] = quiz.topics[q.topic] || [0,0];
+  tt[1]++; if (right) tt[0]++;
+  for (const s of q.subs) {
+    const key = q.topic + '|' + s;
+    const ss = quiz.subs[key] = quiz.subs[key] || [0,0];
+    ss[1]++; if (right) ss[0]++;
+  }
+  // track best run of consecutive-correct Hard Mode answers this quiz
+  if (q.diff === 'hard') {
+    quiz.hardRun = right ? (quiz.hardRun || 0) + 1 : 0;
+    quiz.hardStreak = Math.max(quiz.hardStreak, quiz.hardRun || 0);
+  }
+  let gained = 0;
+  if (right) {
+    quiz.streak++;
+    quiz.bestStreak = Math.max(quiz.bestStreak, quiz.streak);
+    if (quiz.mode === 'survival') {
+      gained = survivalXp(quiz.correct);          // escalating reward, deepens with the run
+    } else {
+      gained = QUIZ_OPTIONS.xpPerCorrect * (q.diff === 'hard' ? 2 : 1);
+      if (quiz.streak >= 10) gained += 15;
+      else if (quiz.streak >= 5) gained += 10;
+      else if (quiz.streak >= 3) gained += 5;
+    }
+    quiz.correct++;
+    quiz.xp += gained;
+  } else {
+    quiz.streak = 0;
+    if (quiz.mode === 'survival') quiz.dead = true;
+  }
+  if (quiz.streak >= 3) {
+    $('qStreak').style.display = 'inline-block';
+    $('qStreak').textContent = '🔥 ' + quiz.streak + ' streak!';
+  } else $('qStreak').style.display = 'none';
+  // feedback panel
+  const fb = $('qFeedback');
+  fb.classList.add(right ? 'good' : 'bad');
+  const ansText = '(' + LETTERS[correctPos] + ') ' + q.opts[q.ans];
+  $('fbHead').textContent = quiz.dead ? '💀 Run over — the answer is ' + ansText
+    : pos === null ? "⏱ Time's up! Correct answer: " + ansText
+    : right ? '✅ Correct!' + (gained ? '  +' + gained + ' XP' : '')
+    : '❌ Not quite — the answer is ' + ansText;
+  $('fbExpl').textContent = q.expl;
+  $('fbTags').innerHTML = `<span class="tag" style="color:${TOPIC_COLORS[q.topic]}">${q.topic}</span>` +
+    q.subs.map(s => `<span class="tag">${s}</span>`).join('');
+  $('nextBtn').textContent = (quiz.dead || quiz.i === quiz.qs.length - 1) ? 'See results →' : 'Next →';
+  fb.style.display = 'block';
+  fb.scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+// keyboard shortcuts: A-D / 1-4 to answer, Enter for next
+document.addEventListener('keydown', e => {
+  if (!quiz || !$('scr-quiz').classList.contains('active')) return;
+  if ($('qFeedback').style.display === 'block') {
+    if (e.key === 'Enter') { e.preventDefault(); nextQuestion(); }
+    return;
+  }
+  const k = e.key.toUpperCase();
+  let pos = LETTERS.indexOf(k);
+  if (pos === -1 && /^[1-4]$/.test(k)) pos = +k - 1;
+  if (pos >= 0) answer(pos);
+});
+function nextQuestion(){
+  if (quiz.dead) { finishQuiz(); return; }
+  quiz.i++;
+  if (quiz.i >= quiz.qs.length) finishQuiz();
+  else showQuestion();
+}
+function quitQuiz(){
+  const msg = quiz && quiz.mode === 'daily'
+    ? 'Quit the Daily Challenge? You only get one attempt — quitting forfeits it for today.'
+    : 'Quit this quiz? Progress on it will not be saved.';
+  if (confirm(msg)) { clearInterval(tickHandle); quiz = null; renderHome(); go('home'); }
+}
+async function finishQuiz(){
+  clearInterval(tickHandle);
+  const timeSec = Math.round((Date.now() - quiz.t0)/1000);
+  const attempt = {
+    d: Date.now(), n: quiz.answers.length, c: quiz.correct, timeSec,
+    timed: quiz.timed, mode: quiz.mode, topics: quiz.topics, subs: quiz.subs
+  };
+  // ---- mode-specific bookkeeping (runs before badges are evaluated) ----
+  if (quiz.mode === 'daily') {
+    const today = dateKey();
+    const prev = me.daily;
+    const yesterday = dateKey(Date.now() - 86400000);
+    const streak = (prev && prev.date === yesterday) ? (prev.streak || 0) + 1 : 1;
+    if (attempt.n && attempt.c === attempt.n) quiz.bonus += 50;    // perfect run
+    quiz.bonus += Math.min(streak * 5, 50);                        // streak reward
+    me.daily = { date: today, c: attempt.c, n: attempt.n, timeSec, streak,
+                 best: Math.max(prev?.best || 0, attempt.c), done: true };
+  }
+  if (quiz.mode === 'survival') {
+    const s = me.survival || {best:0, runs:0, totalCorrect:0};
+    s.runs++; s.totalCorrect += quiz.correct;
+    s.best = Math.max(s.best, quiz.correct);
+    me.survival = s;
+    attempt.runLength = quiz.correct;
+  }
+  quiz.xp += quiz.bonus;
+  // best-ever Hard Mode streak (for the Deep Thinker badge)
+  me.hardStreak = Math.max(me.hardStreak || 0, quiz.hardStreak || 0);
+  // update student record
+  me.xp += quiz.xp;
+  me.bestStreak = Math.max(me.bestStreak, quiz.bestStreak);
+  me.attempts.push(attempt);
+  me.lastSeen = me.lastSeen || {};
+  const t = me.totals; t.cleared = t.cleared || 0;
+  for (const a of quiz.answers) {
+    me.seen[a.id] = (me.seen[a.id] || 0) + 1;
+    me.lastSeen[a.id] = Date.now();
+    if (a.right) { if (me.wrong.includes(a.id)) { t.cleared++; me.wrong = me.wrong.filter(id => id !== a.id); } }
+    else if (!me.wrong.includes(a.id)) me.wrong.push(a.id);
+  }
+  t.answered += attempt.n; t.correct += attempt.c;
+  t.hard = t.hard || [0,0];
+  const qById = {}; QUESTIONS.forEach(q => qById[q.id] = q);
+  for (const a of quiz.answers) {
+    if (qById[a.id] && qById[a.id].diff === 'hard') { t.hard[1]++; if (a.right) t.hard[0]++; }
+  }
+  for (const [topic, [c, tot]] of Object.entries(quiz.topics)) {
+    const p = t.perTopic[topic] = t.perTopic[topic] || [0,0];
+    p[0] += c; p[1] += tot;
+  }
+  for (const [key, [c, tot]] of Object.entries(quiz.subs)) {
+    const p = t.perSub[key] = t.perSub[key] || [0,0];
+    p[0] += c; p[1] += tot;
+  }
+  const newBadges = evaluateBadges(me, attempt, QUESTIONS.length);
+  await Store.saveStudent(me.name, me);
+  renderResult(attempt, newBadges);
+}
+function renderResult(attempt, newBadges){
+  const pct = attempt.n ? Math.round(attempt.c / attempt.n * 100) : 0;
+  if (attempt.mode === 'survival') {
+    const best = me.survival.best;
+    const isPb = attempt.runLength >= best && attempt.runLength > 0;
+    $('resEmoji').textContent = isPb ? '🏆💀🏆' : attempt.runLength >= 10 ? '💀🔥' : '💀';
+    $('resScore').textContent = attempt.runLength + (attempt.runLength === 1 ? ' correct' : ' in a row');
+    $('resSub').textContent = (isPb ? '🎉 New personal best! · ' : 'Personal best: ' + best + ' · ') + fmtTime(attempt.timeSec);
+  } else if (attempt.mode === 'daily') {
+    $('resEmoji').textContent = pct === 100 ? '🌞🎉' : pct >= 60 ? '📆💪' : '📆';
+    $('resScore').textContent = attempt.c + ' / ' + attempt.n;
+    $('resSub').textContent = pct + '% · ' + fmtTime(attempt.timeSec) + ' · 🔥 ' + me.daily.streak + ' day streak';
+  } else {
+    $('resEmoji').textContent = pct === 100 ? '🎉🏆🎉' : pct >= 80 ? '🎉' : pct >= 60 ? '💪' : pct >= 40 ? '📚' : '🌱';
+    $('resScore').textContent = attempt.c + ' / ' + attempt.n;
+    $('resSub').textContent = pct + '% · ' + fmtTime(attempt.timeSec) +
+      (quiz.bestStreak >= 3 ? ' · best streak ' + quiz.bestStreak + ' 🔥' : '');
+  }
+  $('resXp').textContent = quiz.xp ? '+' + quiz.xp + ' XP earned' + (quiz.bonus ? ' (includes +' + quiz.bonus + ' bonus)' : '') : '';
+  $('resBadges').innerHTML = newBadges.map(b =>
+    `<div class="newbadge"><span style="font-size:1.6rem">${b.emoji}</span><div style="text-align:left"><b>Badge unlocked: ${b.name}</b><div class="muted">${b.desc}</div></div></div>`).join('');
+  let html = '<h2>Topic breakdown</h2>';
+  for (const [topic, [c, tot]] of Object.entries(attempt.topics)) {
+    const p = tot ? c/tot*100 : 0;
+    html += `<div class="topicrow"><span class="tl">${topic}</span><div class="tbar"><div style="width:${p}%; background:${TOPIC_COLORS[topic]}"></div></div><span class="muted" style="width:52px; text-align:right">${c}/${tot}</span></div>`;
+  }
+  $('resTopics').innerHTML = html;
+  quiz = null;
+  go('result');
+}
+function fmtTime(s){ return s >= 60 ? Math.floor(s/60) + 'm ' + (s%60) + 's' : s + 's'; }
+
+// ================= DAILY CHALLENGE =================
+function dailyQuestions(){ return seededPick(QUESTIONS.filter(q => !q.diff), 5, 'prelim-daily-' + dateKey()); }
+function dailyDone(){ return !!(me.daily && me.daily.date === dateKey()); }
+async function showDaily(){
+  go('daily');
+  const d = me.daily;
+  const done = dailyDone();
+  const streak = (d && d.date === dateKey()) ? d.streak
+    : (d && d.date === dateKey(Date.now()-86400000)) ? d.streak : 0;
+  $('dailyCard').innerHTML = done
+    ? `<div class="bigstat">${d.c} / ${d.n}</div>
+       <p class="center muted" style="margin-top:6px">Today's challenge is done — ${fmtTime(d.timeSec)} · 🔥 ${d.streak} day streak</p>
+       <p class="center muted" style="margin-top:10px">Come back tomorrow for five new questions.</p>`
+    : `<p class="center" style="font-size:1.05rem; margin-bottom:6px">Today's five are ready.</p>
+       <p class="center muted">${streak ? '🔥 You\'re on a ' + streak + ' day streak — keep it alive.' : 'Play today to start a streak.'}</p>
+       <p class="center muted" style="margin-top:8px; font-size:.82rem">Timed at ${QUIZ_OPTIONS.secondsPerQuestion}s a question. Perfect run: +50 XP bonus.</p>
+       <div class="center" style="margin-top:16px"><button class="btn primary" style="padding:14px 36px; font-size:1.05rem" onclick="startDaily()">Start today's challenge 📆</button></div>`;
+  renderDailyBoard();
+}
+async function renderDailyBoard(){
+  const today = dateKey();
+  const all = await Store.getAllStudents();
+  const rows = all.filter(s => s.daily && s.daily.date === today)
+    .sort((a,b) => b.daily.c - a.daily.c || a.daily.timeSec - b.daily.timeSec);
+  $('dailyBoard').innerHTML = rows.length
+    ? '<table><tr><th>#</th><th>Player</th><th>Score</th><th>Time</th><th>Streak</th></tr>' +
+      rows.map((s,i) => `<tr class="${s.name===me.name?'me':''}"><td class="${i===0?'rank1':i===1?'rank2':i===2?'rank3':''}">${i===0?'🥇':i===1?'🥈':i===2?'🥉':i+1}</td>
+        <td>${s.name}</td><td><b>${s.daily.c}/${s.daily.n}</b></td><td>${fmtTime(s.daily.timeSec)}</td><td>🔥 ${s.daily.streak}</td></tr>`).join('') + '</table>'
+    : '<p class="muted">Nobody has played today yet — be first on the board.</p>';
+}
+function startDaily(){
+  if (dailyDone()) { alert("You've already played today's challenge — come back tomorrow!"); return; }
+  launchQuiz(dailyQuestions(), 'daily', true);
+}
+
+// ================= SURVIVAL =================
+async function showSurvival(){
+  go('survival');
+  const s = me.survival || {best:0, runs:0, totalCorrect:0};
+  $('survCard').innerHTML =
+    `<div class="bigstat">${s.best}</div>
+     <p class="center muted" style="margin-top:4px">your longest run${s.runs ? ' · ' + s.runs + ' run' + (s.runs===1?'':'s') + ' played' : ''}</p>
+     <p class="center muted" style="margin-top:12px; font-size:.86rem">XP per correct answer starts at ${survivalXp(0)} and climbs to ${survivalXp(100)} as you go deeper. One wrong answer ends the run.</p>
+     <div class="center" style="margin-top:16px"><button class="btn primary" style="padding:14px 36px; font-size:1.05rem" onclick="startSurvival()">Start run 💀</button></div>`;
+  const all = await Store.getAllStudents();
+  const rows = all.filter(x => x.survival && x.survival.best > 0)
+    .sort((a,b) => b.survival.best - a.survival.best).slice(0,15);
+  $('survBoard').innerHTML = rows.length
+    ? '<table><tr><th>#</th><th>Player</th><th>Best run</th><th>Runs</th></tr>' +
+      rows.map((x,i) => `<tr class="${x.name===me.name?'me':''}"><td class="${i===0?'rank1':i===1?'rank2':i===2?'rank3':''}">${i===0?'🥇':i===1?'🥈':i===2?'🥉':i+1}</td>
+        <td>${x.name}</td><td><b>${x.survival.best}</b></td><td>${x.survival.runs}</td></tr>`).join('') + '</table>'
+    : '<p class="muted">No runs yet — set the mark.</p>';
+}
+function startSurvival(){
+  const pool = smartPick(QUESTIONS.filter(q => !q.diff), Math.min(200, QUESTIONS.length));
+  if (!pool.length) { alert('No questions available.'); return; }
+  launchQuiz(pool, 'survival', false);
+}
+
+// ================= EXAM SIMULATION =================
+const EXAM_N = 20, EXAM_SECONDS = 20 * 60;
+let exam = null, examTick = null;
+function showExam(){
+  go('examintro');
+  const hist = (me.exams || []).slice().reverse().slice(0,5);
+  $('examHistory').innerHTML = hist.length
+    ? '<h2>Your papers</h2><table><tr><th>When</th><th>Mark</th><th>%</th><th>Band</th><th>Time</th></tr>' +
+      hist.map(e => { const b = bandFromPct(e.pct);
+        return `<tr><td class="muted">${new Date(e.d).toLocaleDateString('en-AU',{day:'numeric',month:'short'})}</td>
+          <td><b>${e.c}/${e.n}</b></td><td>${e.pct}%</td><td style="color:${b.color}">${b.band}</td><td>${fmtTime(e.timeSec)}</td></tr>`; }).join('') + '</table>'
+    : '<h2>Your papers</h2><p class="muted">No exams sat yet.</p>';
+}
+function startExam(){
+  const qs = smartPick(QUESTIONS.filter(q => !q.diff), Math.min(EXAM_N, QUESTIONS.length));
+  if (qs.length < 5) { alert('Not enough questions for an exam.'); return; }
+  exam = { qs, i: 0, answers: new Array(qs.length).fill(null),
+           order: qs.map(() => [0,1,2,3].sort(() => Math.random() - .5)),
+           left: EXAM_SECONDS, t0: Date.now(), paused: false, elapsed: 0 };
+  $('exPauseVeil').classList.remove('on');
+  go('exam');
+  renderExamQ();
+  clearInterval(examTick);
+  examTick = setInterval(() => {
+    if (!exam) { clearInterval(examTick); return; }
+    if (exam.paused) return;
+    exam.left--; exam.elapsed++;
+    updateExamTimer();
+    if (exam.left <= 0) { clearInterval(examTick); submitExam(true); }
+  }, 1000);
+}
+function updateExamTimer(){
+  const m = Math.floor(Math.max(exam.left,0)/60), s = Math.max(exam.left,0)%60;
+  const t = $('exTimer');
+  t.textContent = '⏱ ' + m + ':' + String(s).padStart(2,'0');
+  t.classList.toggle('low', exam.left <= 120);
+}
+function renderExamQ(){
+  const q = exam.qs[exam.i], ord = exam.order[exam.i];
+  $('exCounter').textContent = (exam.i+1) + ' / ' + exam.qs.length;
+  $('exProgress').style.width = (exam.answers.filter(a => a !== null).length / exam.qs.length * 100) + '%';
+  $('exMeta').textContent = q.topic;
+  const st = $('exStim');
+  if (q.stim) { st.innerHTML = q.stim; st.style.display = 'block'; } else { st.innerHTML=''; st.style.display='none'; }
+  $('exText').textContent = q.q;
+  $('exAns').innerHTML = ord.map((orig, pos) =>
+    `<button class="ansbtn${exam.answers[exam.i] === pos ? ' sel' : ''}" data-pos="${pos}"><span class="ltr">${LETTERS[pos]}</span><span>${q.opts[orig]}</span></button>`).join('');
+  document.querySelectorAll('#exAns .ansbtn').forEach(b => b.addEventListener('click', () => {
+    if (!exam || exam.paused) return;
+    exam.answers[exam.i] = +b.dataset.pos;
+    if (exam.i < exam.qs.length - 1) { exam.i++; renderExamQ(); } else renderExamQ();
+  }));
+  updateExamTimer();
+  $('exPalette').innerHTML = exam.qs.map((_,i) =>
+    `<button class="pcell ${exam.answers[i] !== null ? 'done' : ''} ${i===exam.i ? 'cur' : ''}" onclick="examGo(${i})">${i+1}</button>`).join('');
+}
+function clearExamAnswer(){ if (!exam) return; exam.answers[exam.i] = null; renderExamQ(); }
+function examNav(step){ if (!exam) return; exam.i = Math.max(0, Math.min(exam.qs.length-1, exam.i+step)); renderExamQ(); }
+function examGo(i){ if (!exam) return; exam.i = i; renderExamQ(); }
+function pauseExam(){ if (!exam) return; exam.paused = true; $('exPauseVeil').classList.add('on'); }
+function resumeExam(){ if (!exam) return; exam.paused = false; $('exPauseVeil').classList.remove('on'); }
+function quitExam(){
+  if (!confirm('Quit the exam? Nothing will be saved.')) return;
+  clearInterval(examTick); exam = null;
+  $('exPauseVeil').classList.remove('on');
+  renderHome(); go('home');
+}
+async function submitExam(auto){
+  if (!exam) return;
+  const blank = exam.answers.filter(a => a === null).length;
+  if (!auto && blank && !confirm(blank + ' question' + (blank===1?' is':'s are') + ' still blank. Submit anyway?')) return;
+  clearInterval(examTick);
+  exam.paused = false; $('exPauseVeil').classList.remove('on');
+  const topics = {}, subs = {}, answers = [], review = [];
+  let correct = 0;
+  exam.qs.forEach((q, i) => {
+    const pos = exam.answers[i];
+    const correctPos = exam.order[i].indexOf(q.ans);
+    const right = pos !== null && pos === correctPos;
+    if (right) correct++;
+    answers.push({id: q.id, right});
+    const tt = topics[q.topic] = topics[q.topic] || [0,0]; tt[1]++; if (right) tt[0]++;
+    for (const s of q.subs) { const key = q.topic + '|' + s; const ss = subs[key] = subs[key] || [0,0]; ss[1]++; if (right) ss[0]++; }
+    review.push({q, pos, right, correctPos, ord: exam.order[i]});
+  });
+  const timeSec = exam.elapsed;
+  const pct = Math.round(correct / exam.qs.length * 100);
+  const attempt = {d: Date.now(), n: exam.qs.length, c: correct, timeSec, timed: true, mode: 'exam', topics, subs};
+  const xpGain = correct * QUIZ_OPTIONS.xpPerCorrect + 40;   // per-correct plus a completion bonus
+  // commit to record
+  me.xp += xpGain;
+  me.attempts.push(attempt);
+  me.exams = me.exams || [];
+  me.exams.push({d: attempt.d, c: correct, n: exam.qs.length, timeSec, pct});
+  me.lastSeen = me.lastSeen || {};
+  const t = me.totals; t.cleared = t.cleared || 0;
+  for (const a of answers) {
+    me.seen[a.id] = (me.seen[a.id] || 0) + 1;
+    me.lastSeen[a.id] = Date.now();
+    if (a.right) { if (me.wrong.includes(a.id)) { t.cleared++; me.wrong = me.wrong.filter(id => id !== a.id); } }
+    else if (!me.wrong.includes(a.id)) me.wrong.push(a.id);
+  }
+  t.answered += attempt.n; t.correct += correct;
+  for (const [topic, [c, tot]] of Object.entries(topics)) { const p = t.perTopic[topic] = t.perTopic[topic] || [0,0]; p[0]+=c; p[1]+=tot; }
+  for (const [key, [c, tot]] of Object.entries(subs)) { const p = t.perSub[key] = t.perSub[key] || [0,0]; p[0]+=c; p[1]+=tot; }
+  const newBadges = evaluateBadges(me, attempt, QUESTIONS.length);
+  await Store.saveStudent(me.name, me);
+  renderExamResult(attempt, pct, xpGain, newBadges, review, auto);
+  exam = null;
+}
+function renderExamResult(attempt, pct, xpGain, newBadges, review, auto){
+  const b = bandFromPct(pct);
+  $('exResEmoji').textContent = pct >= 90 ? '🎓🏆' : pct >= 80 ? '🎓' : pct >= 60 ? '📄💪' : '📄';
+  $('exResScore').textContent = attempt.c + ' / ' + attempt.n;
+  $('exResSub').textContent = pct + '% · ' + fmtTime(attempt.timeSec) + ' used of 20m' + (auto ? ' · ⏱ time expired' : '');
+  $('exResBand').innerHTML = `<span style="color:${b.color}">${b.band}</span> <span class="muted" style="font-weight:400; font-size:.9rem">${b.desc}</span>`;
+  $('exResXp').textContent = '+' + xpGain + ' XP earned (includes +40 for sitting the full paper)';
+  $('exResBadges').innerHTML = newBadges.map(x =>
+    `<div class="newbadge"><span style="font-size:1.6rem">${x.emoji}</span><div style="text-align:left"><b>Badge unlocked: ${x.name}</b><div class="muted">${x.desc}</div></div></div>`).join('');
+  let html = '<h2>Topic breakdown</h2>';
+  for (const [topic, [c, tot]] of Object.entries(attempt.topics)) {
+    html += `<div class="topicrow"><span class="tl">${topic}</span><div class="tbar"><div style="width:${tot?c/tot*100:0}%; background:${TOPIC_COLORS[topic]}"></div></div><span class="muted" style="width:52px; text-align:right">${c}/${tot}</span></div>`;
+  }
+  $('exResTopics').innerHTML = html;
+  $('exResReview').innerHTML = review.map((r, i) => {
+    const ansText = '(' + LETTERS[r.correctPos] + ') ' + r.q.opts[r.q.ans];
+    const verdict = r.right ? '<span style="color:var(--good)">✅ Correct</span>'
+      : r.pos === null ? '<span style="color:var(--gold)">➖ Not answered</span> — answer was ' + ansText
+      : `<span style="color:var(--bad)">❌ You chose ${LETTERS[r.pos]}</span> — answer was ${ansText}`;
+    return `<div class="revq"><div class="verdict">Q${i+1}. ${verdict}</div>
+      <div class="muted" style="font-size:.82rem; margin-bottom:6px">${r.q.topic} · ${r.q.subs.join(', ')}</div>
+      ${r.q.stim ? '<div class="qstim">' + r.q.stim + '</div>' : ''}
+      <div style="font-weight:600; margin:6px 0">${r.q.q}</div>
+      <div style="font-size:.92rem; line-height:1.5; color:var(--ink2)">${r.q.expl}</div></div>`;
+  }).join('');
+  go('examresult');
+}
+
+// ================= SHORT ANSWER =================
+const SA_BY_ID = {}; SA_QUESTIONS.forEach(q => SA_BY_ID[q.id] = q);
+const MARK_BANDS = { any: q => true, short: q => q.marks <= 3, mid: q => q.marks === 4, long: q => q.marks >= 5 };
+let selSA = { n: 1, topics: new Set(), band: 'any' };
+let sa = null;
+function esc(s){ const dv = document.createElement('div'); dv.textContent = s == null ? '' : s; return dv.innerHTML; }
+function saStimHtml(el, q){
+  if (q.stim) { el.innerHTML = (q.context ? '<div style="margin-bottom:8px; font-style:italic">'+esc(q.context)+'</div>' : '') + q.stim; el.style.display='block'; }
+  else if (q.context) { el.innerHTML = '<div style="font-style:italic">'+esc(q.context)+'</div>'; el.style.display='block'; }
+  else { el.innerHTML=''; el.style.display='none'; }
+}
+function saLabel(q){ return q.id + ' · ' + q.verb + ' (' + q.marks + (q.marks===1?' mark':' marks') + ')'; }
+
+function showSetupSA(){
+  if (!$('saTopicBtns').innerHTML) {
+    $('saTopicBtns').innerHTML = Object.keys(SYLLABUS).map(t => `<button class="btn topicbtn" data-t="${t}">${t}</button>`).join('');
+    $('saTopicBtns').querySelectorAll('.topicbtn').forEach(b => b.addEventListener('click', () => {
+      const t = b.dataset.t;
+      if (selSA.topics.has(t)) { selSA.topics.delete(t); b.classList.remove('sel'); }
+      else { selSA.topics.add(t); b.classList.add('sel'); }
+      updateSAPool();
+    }));
+    $('saPresets').querySelectorAll('.preset').forEach(b => b.addEventListener('click', () => {
+      $('saPresets').querySelectorAll('.preset').forEach(x => x.classList.remove('sel'));
+      b.classList.add('sel'); selSA.n = +b.dataset.n;
+    }));
+    $('saMarksBtns').querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+      $('saMarksBtns').querySelectorAll('button').forEach(x => x.classList.remove('sel'));
+      b.classList.add('sel'); selSA.band = b.dataset.m; updateSAPool();
+    }));
+  }
+  updateSAPool();
+  go('sasetup');
+}
+function filteredSAPool(){
+  return SA_QUESTIONS.filter(q => (!selSA.topics.size || selSA.topics.has(q.topic)) && MARK_BANDS[selSA.band](q));
+}
+function updateSAPool(){
+  $('saPoolInfo').textContent = filteredSAPool().length + ' questions match your filters · your teacher marks these against the official criteria';
+}
+function pickSA(pool, n){
+  const mySA = ensureSA(me);
+  const scored = pool.map(q => ({ q, seen: mySA.seen[q.id] || 0, last: mySA.lastSeen[q.id] || 0, r: Math.random() }));
+  scored.sort((a,b) => a.seen - b.seen || a.last - b.last || a.r - b.r);
+  return scored.slice(0, n).map(x => x.q).sort(() => Math.random() - .5);
+}
+function startSA(){
+  const pool = filteredSAPool();
+  if (!pool.length) { alert('No questions match those filters — widen them a little.'); return; }
+  sa = { qs: pickSA(pool, Math.min(selSA.n, pool.length)), i: 0, submitted: 0, xp: 0, t0: Date.now(), results: [] };
+  go('sa'); showSAQuestion();
+}
+function saShowStep(step){
+  ['saStepWrite','saStepMarking','saStepResult','saStepError'].forEach(id => $(id).style.display = id === step ? 'block' : 'none');
+}
+function showSAQuestion(){
+  const q = sa.qs[sa.i];
+  $('saCounter').textContent = (sa.i+1) + ' / ' + sa.qs.length;
+  $('saProgress').style.width = (sa.i / sa.qs.length * 100) + '%';
+  $('saMeta').textContent = q.verb + ' · ' + q.topic + (q.sub ? ' · ' + q.sub : '');
+  $('saMarkChip').textContent = q.marks + (q.marks === 1 ? ' mark' : ' marks');
+  saStimHtml($('saStim'), q);
+  $('saQText').textContent = q.q;
+  $('saTyped').value = '';
+  updateSAWordCount();
+  $('saGuide').textContent = 'guide: about ' + (q.marks * 30) + '–' + (q.marks * 55) + ' words';
+  $('saHintVerb').textContent = q.criteria ? 'The top band of the marking guideline says:\n\n' + (q.criteria.split('\n')[0] || q.criteria) : 'Answer the verb directly and use economic terminology.';
+  if (sa.submitted > 0) { $('saMarksSoFar').style.display = 'inline-block'; $('saMarksSoFar').textContent = '📮 ' + sa.submitted + ' handed in'; }
+  else $('saMarksSoFar').style.display = 'none';
+  saShowStep('saStepWrite');
+  window.scrollTo(0,0);
+}
+function updateSAWordCount(){
+  const t = $('saTyped').value.trim();
+  const n = t ? t.split(/\s+/).length : 0;
+  $('saWordCount').textContent = n + (n === 1 ? ' word' : ' words');
+}
+$('saTyped').addEventListener('input', updateSAWordCount);
+
+async function saSubmitTyped(){
+  const q = sa.qs[sa.i];
+  const typed = $('saTyped').value.trim();
+  if (!typed) { alert('Type your answer before handing it in.'); return; }
+  if (typed.split(/\s+/).length < 5 && !confirm('That looks very short for a ' + q.marks + '-mark question. Hand it in anyway?')) return;
+  saShowStep('saStepMarking');
+  try {
+    const resp = await Store.createResponse({
+      student: me.name, qid: q.id, label: saLabel(q), verb: q.verb,
+      topic: q.topic, subs: q.sub ? [q.sub] : [], max: q.marks, typed, submitted: Date.now()
+    });
+    sa.submitted++; sa.xp += SA_SUBMIT_XP;
+    sa.results.push({id: q.id, label: saLabel(q), max: q.marks, responseId: resp.id});
+    $('saFbXp').textContent = '+' + SA_SUBMIT_XP + ' XP for handing in';
+    $('saFbText').textContent = 'Your teacher will mark this against the official criteria. You\'ll see your mark and feedback in "My Answers" once they have.';
+    let rev = `<details class="rev"><summary>Marking guideline</summary><pre>${esc(q.criteria)}</pre></details>`;
+    if (q.sample) rev += `<details class="rev"><summary>Sample answer</summary><pre>${esc(q.sample)}</pre></details>`;
+    $('saFbReveals').innerHTML = rev;
+    $('saNextBtn').textContent = sa.i === sa.qs.length - 1 ? 'Finish →' : 'Next →';
+    saShowStep('saStepResult');
+    $('saProgress').style.width = ((sa.i + 1) / sa.qs.length * 100) + '%';
+  } catch(e){
+    $('saErrText').textContent = 'Could not save. If Firebase isn\'t set up this works on this device only — check the console. Your answer is still in the box.';
+    saShowStep('saStepError');
+  }
+}
+function saNext(){ sa.i++; if (sa.i >= sa.qs.length) finishSA(); else showSAQuestion(); }
+function quitSA(){
+  const msg = sa && sa.submitted ? 'Quit? The ' + sa.submitted + ' answer(s) you handed in are safe — you just won\'t write the rest.' : 'Quit? Nothing has been handed in yet.';
+  if (confirm(msg)) { sa = null; renderHome(); go('home'); }
+}
+async function finishSA(){
+  const timeSec = Math.round((Date.now() - sa.t0) / 1000);
+  const mySA = ensureSA(me);
+  mySA.submitted += sa.submitted;
+  me.xp += sa.xp;
+  const newBadges = evaluateBadges(me, null, QUESTIONS.length);
+  await Store.saveStudent(me.name, me);
+  const totalMarks = sa.results.reduce((a,r) => a + r.max, 0);
+  $('saResEmoji').textContent = '📮';
+  $('saResScore').textContent = sa.submitted + (sa.submitted === 1 ? ' answer' : ' answers');
+  $('saResSub').textContent = 'handed in for marking · ' + totalMarks + ' marks at stake · ' + fmtTime(timeSec);
+  $('saResXp').textContent = sa.xp ? '+' + sa.xp + ' XP for handing in — mark XP lands when your teacher marks it' : '';
+  $('saResBadges').innerHTML = newBadges.map(b => `<div class="newbadge"><span style="font-size:1.6rem">${b.emoji}</span><div style="text-align:left"><b>Badge unlocked: ${b.name}</b><div class="muted">${b.desc}</div></div></div>`).join('');
+  $('saResList').innerHTML = '<h2>Waiting to be marked</h2>' + sa.results.map(r => `<div class="sarowb"><span class="lbl">${r.label}</span><span><span class="awaiting">awaiting marking</span></span></div>`).join('');
+  sa = null;
+  go('saresult');
+}
+
+// ---------- my answers ----------
+async function showMyAnswers(){
+  go('myanswers');
+  $('myAnswersBody').innerHTML = 'Loading…';
+  const list = await Store.getResponsesFor(me.name);
+  if (!list.length) { $('myAnswersBody').innerHTML = '<p class="muted">You haven\'t handed in any short answers yet. Try ✍️ Short Answer from the home screen.</p>'; return; }
+  const marked = list.filter(r => r.status === 'marked');
+  const pending = list.filter(r => r.status !== 'marked');
+  const gained = marked.reduce((a,r) => a + r.mark, 0), outOf = marked.reduce((a,r) => a + r.max, 0);
+  let html = '';
+  if (outOf) html += `<div class="bigstat">${gained} / ${outOf}</div><p class="center muted" style="margin-bottom:16px">${Math.round(gained/outOf*100)}% of marks on work your teacher has marked</p>`;
+  if (pending.length) html += `<h2>Awaiting marking (${pending.length})</h2>` + pending.map(r => `<div class="sarowb"><span class="lbl">${r.label} <span class="muted">· ${r.topic}</span></span><span class="awaiting">with your teacher</span></div>`).join('');
+  if (marked.length) {
+    me.saSeen = [...new Set([...(me.saSeen || []), ...marked.map(r => r.id)])];
+    Store.saveStudent(me.name, me).catch(()=>{});
+    html += `<h2 style="margin-top:20px">Marked (${marked.length})</h2>` + marked.map(r => {
+      const p = r.max ? r.mark / r.max : 0;
+      const col = p >= 0.75 ? 'var(--good)' : p >= 0.5 ? 'var(--gold)' : 'var(--bad)';
+      return `<details class="rev" style="margin-top:8px"><summary>${r.label} — <b style="color:${col}">${r.mark}/${r.max}</b></summary>
+        ${r.feedback ? `<div style="margin-top:10px"><b>Your teacher's feedback</b><div style="font-size:.93rem; line-height:1.55; margin-top:4px">${esc(r.feedback)}</div></div>` : ''}
+        <div style="margin-top:10px"><b>What you wrote</b><div class="answerbox" style="margin-top:4px">${esc(r.typed)}</div></div>
+        ${SA_BY_ID[r.qid] ? `<div style="margin-top:10px"><b>Sample answer</b><div style="font-size:.9rem; line-height:1.5; margin-top:4px; color:var(--ink2)">${esc(SA_BY_ID[r.qid].sample)}</div></div>` : ''}
+      </details>`;
+    }).join('');
+  }
+  $('myAnswersBody').innerHTML = html;
+}
+
+// ================= PEER MARKING =================
+let peer = null, peerPool = [];
+async function showPeer(){
+  go('peerintro');
+  const p = me.peer || {count:0, exact:0, totalDiff:0, xp:0};
+  const avgDiff = p.count ? (p.totalDiff / p.count).toFixed(1) : '—';
+  $('peerStats').innerHTML = `<div class="row" style="justify-content:center; gap:26px">
+    <div class="center"><div class="bigstat">${p.count}</div><div class="muted">marked</div></div>
+    <div class="center"><div class="bigstat" style="color:var(--good)">${p.exact}</div><div class="muted">spot on</div></div>
+    <div class="center"><div class="bigstat" style="color:var(--gold)">${avgDiff}</div><div class="muted">avg marks out</div></div></div>`;
+  peerPool = await Store.getPeerMarkable(me.name);
+  const btn = $('peerStartBtn');
+  if (!peerPool.length) {
+    btn.disabled = true; btn.textContent = 'Nothing to mark yet';
+    $('peerStats').innerHTML += '<p class="center muted" style="margin-top:14px">No marked answers available right now. Peer marking opens once your classmates have handed in work <b>and</b> your teacher has marked it.</p>';
+  } else { btn.disabled = false; btn.textContent = 'Start marking ⚖️ (' + peerPool.length + ' available)'; }
+}
+function startPeer(){
+  if (!peerPool.length) return;
+  const picked = peerPool.slice().sort(() => Math.random() - .5).slice(0, Math.min(5, peerPool.length));
+  peer = { items: picked, i: 0, xp: 0, exact: 0, totalDiff: 0, results: [] };
+  go('peer'); showPeerItem();
+}
+function showPeerItem(){
+  const r = peer.items[peer.i], q = SA_BY_ID[r.qid];
+  $('peerCounter').textContent = (peer.i+1) + ' / ' + peer.items.length;
+  $('peerProgress').style.width = (peer.i / peer.items.length * 100) + '%';
+  $('peerMeta').textContent = r.label + ' · ' + r.topic;
+  $('peerMarkChip').textContent = r.max + (r.max === 1 ? ' mark' : ' marks');
+  if (q) saStimHtml($('peerStim'), q); else { $('peerStim').style.display='none'; }
+  $('peerQText').textContent = q ? q.q : r.label;
+  $('peerAnswer').textContent = r.typed;
+  $('peerCriteria').textContent = q ? q.criteria : 'Criteria unavailable.';
+  $('peerSample').textContent = q && q.sample ? q.sample : 'No sample answer available.';
+  $('peerMarkBtns').innerHTML = Array.from({length: r.max + 1}, (_, m) => `<button class="btn" onclick="peerSubmit(${m})">${m}</button>`).join('');
+  if (peer.xp) { $('peerXpChip').style.display = 'inline-block'; $('peerXpChip').textContent = '+' + peer.xp + ' XP'; } else $('peerXpChip').style.display = 'none';
+  $('peerStepMark').style.display = 'block'; $('peerStepResult').style.display = 'none';
+  window.scrollTo(0,0);
+}
+async function peerSubmit(mark){
+  const r = peer.items[peer.i], teacher = r.mark, diff = Math.abs(mark - teacher), gained = peerXp(mark, teacher), v = peerVerdict(diff);
+  peer.xp += gained; peer.totalDiff += diff; if (diff === 0) peer.exact++;
+  peer.results.push({label: r.label, mine: mark, teacher, max: r.max, diff, xp: gained});
+  await Store.addPeerMark(r.id, me.name, mark, gained);
+  const fb = $('peerFb'); fb.className = 'feedback ' + (diff <= 1 ? 'good' : 'bad');
+  $('peerFbMark').textContent = v.emoji + ' ' + mark + ' vs ' + teacher; $('peerFbMark').style.color = v.color;
+  $('peerFbVerdict').textContent = v.label; $('peerFbVerdict').style.color = v.color;
+  $('peerFbXp').textContent = gained ? '+' + gained + ' XP' : 'No XP this time — re-read the criteria';
+  $('peerFbTeacher').innerHTML = `<b>You gave ${mark}/${r.max} · your teacher gave ${teacher}/${r.max}</b>` + (r.feedback ? `<div style="margin-top:8px"><b>Teacher's feedback on this answer</b><div style="margin-top:4px">${esc(r.feedback)}</div></div>` : '');
+  const q = SA_BY_ID[r.qid]; let rev = '';
+  if (q) { rev += `<details class="rev"><summary>Marking guideline</summary><pre>${esc(q.criteria)}</pre></details>`; if (q.sample) rev += `<details class="rev"><summary>Sample answer</summary><pre>${esc(q.sample)}</pre></details>`; }
+  $('peerFbReveals').innerHTML = rev;
+  $('peerNextBtn').textContent = peer.i === peer.items.length - 1 ? 'See results →' : 'Next →';
+  $('peerStepMark').style.display = 'none'; $('peerStepResult').style.display = 'block';
+  $('peerProgress').style.width = ((peer.i + 1) / peer.items.length * 100) + '%';
+}
+function peerNext(){ peer.i++; if (peer.i >= peer.items.length) finishPeer(); else showPeerItem(); }
+function quitPeer(){ if (confirm('Quit peer marking? Marks you\'ve already given are saved.')) { peer = null; renderHome(); go('home'); } }
+async function finishPeer(){
+  const n = peer.results.length;
+  const p = me.peer = me.peer || {count:0, exact:0, totalDiff:0, xp:0};
+  p.count += n; p.exact += peer.exact; p.totalDiff += peer.totalDiff; p.xp += peer.xp;
+  me.xp += peer.xp;
+  me.attempts.push({d: Date.now(), n: 0, c: 0, timeSec: 0, timed: false, mode: 'peermark', marked: n, exact: peer.exact, xpEarned: peer.xp, topics: {}, subs: {}});
+  const newBadges = evaluateBadges(me, null, QUESTIONS.length);
+  await Store.saveStudent(me.name, me);
+  const avg = n ? (peer.totalDiff / n).toFixed(1) : '0';
+  $('peerResEmoji').textContent = peer.exact === n ? '🎯🏆' : peer.exact ? '⚖️👏' : '⚖️';
+  $('peerResScore').textContent = peer.exact + ' / ' + n;
+  $('peerResSub').textContent = 'spot on · average ' + avg + ' marks away from your teacher';
+  $('peerResXp').textContent = peer.xp ? '+' + peer.xp + ' XP earned' : '';
+  $('peerResBadges').innerHTML = newBadges.map(b => `<div class="newbadge"><span style="font-size:1.6rem">${b.emoji}</span><div style="text-align:left"><b>Badge unlocked: ${b.name}</b><div class="muted">${b.desc}</div></div></div>`).join('');
+  $('peerResList').innerHTML = '<h2>How you marked</h2>' + peer.results.map(r => { const v = peerVerdict(r.diff);
+    return `<div class="sarowb"><span class="lbl">${r.label}</span><span><span class="muted">you ${r.mine} · teacher ${r.teacher}</span> <b style="color:${v.color}">${v.emoji} +${r.xp} XP</b></span></div>`; }).join('');
+  peer = null;
+  go('peerresult');
+}
+
+// ---------- leaderboard ----------
+const TOPIC_SHORT = {'Introduction to Economics':'Intro','Consumers and Business':'Consumers','Markets':'Markets',
+  'Labour Markets':'Labour','Financial Markets':'Financial','Government and the Economy':'Government'};
+function topicAccCell(s, topic){
+  const p = s.totals.perTopic[topic];
+  if (!p || !p[1]) return '<td class="muted">—</td>';
+  const a = p[0]/p[1];
+  const col = a >= .75 ? 'var(--good)' : a >= .5 ? 'var(--gold)' : 'var(--bad)';
+  return `<td style="color:${col}; font-weight:600">${Math.round(a*100)}%</td>`;
+}
+async function showLeaderboard(){
+  go('board');
+  $('boardTable').innerHTML = 'Loading…';
+  const students = (await Store.getAllStudents()).filter(s => s.attempts.length);
+  students.sort((a,b) => b.xp - a.xp);
+  if (!students.length) { $('boardTable').innerHTML = '<p class="muted">No quizzes played yet — be the first!</p>'; return; }
+  const topics = Object.keys(SYLLABUS);
+  let html = '<table><tr><th>#</th><th>Player</th><th>Level</th><th>XP</th><th>Questions</th><th>Accuracy</th>' +
+    topics.map(t => `<th style="color:${TOPIC_COLORS[t]}">${TOPIC_SHORT[t]}</th>`).join('') + '</tr>';
+  students.forEach((s, i) => {
+    const acc = s.totals.answered ? Math.round(s.totals.correct/s.totals.answered*100) : 0;
+    const cls = i===0?'rank1':i===1?'rank2':i===2?'rank3':'';
+    html += `<tr class="${s.name===me.name?'me':''}"><td class="${cls}">${i===0?'🥇':i===1?'🥈':i===2?'🥉':i+1}</td>` +
+      `<td>${s.name}</td><td>${levelFromXp(s.xp)} · ${levelName(levelFromXp(s.xp))}</td><td>${s.xp}</td>` +
+      `<td>${s.totals.answered}</td><td>${acc}%</td>` +
+      topics.map(t => topicAccCell(s, t)).join('') + '</tr>';
+  });
+  $('boardTable').innerHTML = html + '</table>';
+}
+
+// ---------- progress ----------
+let chart = null;
+function showProgress(){
+  go('progress');
+  const atts = me.attempts;
+  if (typeof Chart !== 'undefined' && atts.length) {
+    $('progNone').style.display = 'none';
+    if (chart) chart.destroy();
+    chart = new Chart($('progChart'), {
+      type: 'line',
+      data: { labels: atts.map((a,i) => 'Q' + (i+1)),
+        datasets: [{ label: 'Score %', data: atts.map(a => Math.round(a.c/a.n*100)),
+          borderColor: '#5ee6b0', backgroundColor: 'rgba(10,168,118,.25)', fill: true, tension: .3 }]},
+      options: { scales: { y: { min: 0, max: 100, ticks:{color:'#93b8a8'}, grid:{color:'#2c5a48'} },
+                           x: { ticks:{color:'#93b8a8'}, grid:{display:false} } },
+                 plugins: { legend: { display: false } } }
+    });
+  } else { $('progNone').style.display = 'block'; }
+  // topic strength
+  let th = '';
+  for (const topic of Object.keys(SYLLABUS)) {
+    const p = me.totals.perTopic[topic] || [0,0];
+    const pct = p[1] ? Math.round(p[0]/p[1]*100) : 0;
+    th += `<div class="topicrow"><span class="tl">${topic}</span><div class="tbar"><div style="width:${pct}%; background:${TOPIC_COLORS[topic]}"></div></div><span class="muted" style="width:90px; text-align:right">${p[1] ? pct + '% (' + p[0] + '/' + p[1] + ')' : 'not yet'}</span></div>`;
+  }
+  $('progTopics').innerHTML = th;
+  // weakest subtopics
+  const subs = Object.entries(me.totals.perSub)
+    .filter(([,v]) => v[1] >= 3)
+    .map(([k,v]) => ({k, acc: v[0]/v[1], v}))
+    .sort((a,b) => a.acc - b.acc).slice(0,5);
+  $('progWeak').innerHTML = subs.length ? subs.map(s => {
+    const [topic, sub] = s.k.split('|');
+    return `<div class="topicrow"><span class="tl" style="width:250px">${sub} <span class="muted">(${topic})</span></span><div class="tbar"><div style="width:${s.acc*100}%; background:${s.acc<.5?'var(--bad)':s.acc<.75?'var(--gold)':'var(--good)'}"></div></div><span class="muted" style="width:52px; text-align:right">${s.v[0]}/${s.v[1]}</span></div>`;
+  }).join('') : '<p class="muted">Answer a few more questions to reveal your weak spots.</p>';
+  // badges
+  $('progBadges').innerHTML = BADGES.map(b =>
+    `<div class="badge ${me.badges.includes(b.id)?'on':''}"><div class="be">${b.emoji}</div><div class="bn">${b.name}</div><div class="bd">${b.desc}</div></div>`).join('');
+}
+</script>
+</body>
+</html>
