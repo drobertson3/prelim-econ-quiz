@@ -146,7 +146,7 @@ no re-upload needed) or edit `config.js` on GitHub (pencil icon).
   - **💀 Survival** — sudden death: keep answering until one wrong answer ends the run; XP per correct answer climbs the deeper you go, with a longest-run leaderboard.
   - **📄 Exam Simulation** — a 20-question, 20-minute Section-I-style paper with free navigation, a question palette, pause/resume, an indicative HSC band (1–6) and a full worked review.
 - **Badges:** 48 achievements now — including mode badges (Day One, Iron Habit, Untouchable, Band 6 Standard, Full Marks) and milestones (Triple Century, Marathoner, Completionist, Grand Slam, Quick Thinker, Scholar, Professor, Redemption, Weekend Warrior).
-- **Hard Mode:** a separate pool of 120 advanced questions (20 per topic) requiring
+- **Hard Mode:** a separate pool of 540 advanced questions (90 per topic) requiring
   calculations, data-table analysis and graph reading (PPF, price ceilings, Lorenz
   curves, externalities). Hard questions earn double XP, get a 120-second timer in
   timed mode, and unlock the Challenger and Band 6 Brain badges. Hard attempts show
