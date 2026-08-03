@@ -78,6 +78,9 @@ service cloud.firestore {
    (Test mode expires after 30 days — this keeps it working. It's open access,
    which is acceptable for quiz scores; don't store anything sensitive.)
 
+   These rules cover every collection the game uses — `students`, `meta`, `responses`
+   and `duels` — so duels, teacher marking and peer marking all work.
+
 7. Save both config files, refresh the game. The yellow banner disappears — you're live.
 
 Now every student's results appear in your dashboard regardless of which device they used.
@@ -94,8 +97,9 @@ separate address that students never see.
 1. Log in at https://github.com (same account as the Business quiz is fine).
 2. Click **+ → New repository**. Name: `prelim-econ-quiz`. Set it to **Public**. Create.
 3. Click **uploading an existing file** and drag in the ENTIRE contents of the
-   `prelim-quiz-game` folder (index.html, config.js, syllabus.js, data.js, store.js,
-   SETUP.md). Commit. (No images this time — the questions are text, so it's quick.)
+   `prelim-quiz-game` folder (index.html, config.js, syllabus.js, data.js, data-sa.js,
+   glossary.js, syllabus-content.js, chains.js, diagrams.js, store.js, syllabus-games.js,
+   SETUP.md). Commit. (No images — everything is text and SVG, so it's quick.)
 4. Go to **Settings → Pages**. Under "Branch", choose `main` and `/ (root)`. Save.
 5. After ~2 minutes the game is live at `https://YOUR-USERNAME.github.io/prelim-econ-quiz/`.
    That's the link you give students.
@@ -106,7 +110,9 @@ separate address that students never see.
    e.g. `pe-mgmt-4j9q` (avoid words like "teacher", "admin", "quiz", "dashboard").
    Public, Create.
 7. Upload the contents of the `prelim-quiz-teacher` folder (index.html, config.js,
-   syllabus.js, store.js). Commit.
+   syllabus.js, data-sa.js, glossary.js, syllabus-content.js, chains.js, diagrams.js,
+   store.js). Commit. The concept-library files are what let the Game modes tab name
+   the terms, dot points, chains and diagram labels the class is getting wrong.
 8. Settings → Pages → branch `main`, `/ (root)`, Save.
 9. Your dashboard is at `https://YOUR-USERNAME.github.io/pe-mgmt-4j9q/`.
    Bookmark it — and don't open it on the classroom projector with the URL bar showing.
@@ -130,7 +136,31 @@ no re-upload needed) or edit `config.js` on GitHub (pencil icon).
 - **Students:** open the link → tap their name → PIN → play. Everything else is automatic
   (XP, levels, badges, streaks, leaderboard, My Mistakes).
 - **You:** open your dashboard link → password → see class stats, per-student detail
-  (click any row), topic heatmap, weakest syllabus areas, and manage the class list.
+  (click any row), topic heatmap, weakest syllabus areas, the **Game modes** tab, and
+  manage the class list.
+- **Game modes tab (dashboard):** analytics for all fifteen modes, in the terms each
+  mode is actually about:
+  - **Mode activity** — a card per mode showing its headline figure (accuracy, longest
+    Survival run, cards reviewed, marks earned…), how many sessions, how many students
+    have tried it, and when it was last played. Modes nobody has touched are greyed out.
+  - **📄 Exam readiness** — the band spread across every Exam Simulation sat, class
+    average, and a per-student table with latest band, the trend against their previous
+    sitting, personal best, Hard Mode accuracy and short-answer marks. Students who have
+    never sat one are listed.
+  - **🥊 Duels & competition** — duel records and win rates, a flag for challenges sitting
+    unplayed (with who is holding it up and for how long), Daily Challenge streaks and who
+    has played today, and Survival personal bests.
+  - **🧠 Concept mastery** — the reteaching list. Aggregated across the whole class: the
+    glossary terms most often missed, the dot points least recognised, the chains that
+    needed help, and the diagram labels most often misplaced — each named, with the class
+    success rate and how many times it has come up. Plus Syllabus Drill accuracy broken
+    down by the four games, and a note of any diagram nobody has opened.
+  - **Mode coverage** — a student × mode grid of session counts, so it's obvious at a
+    glance who is only ever playing one or two modes.
+
+  Items only appear once the class has met them enough times to mean something (3+ for
+  terms, dot points and diagram labels; 2+ for chains), so the lists stay quiet early in
+  the year and fill out as the class plays.
 - **Short Answer + Peer Marking:** students write Section II answers (✍️ Short Answer),
   hand them in, and they land in your **Marking** tab on the dashboard. You pick a mark
   (0–max) and add feedback, then Approve — that releases the mark and feedback to the
@@ -142,10 +172,23 @@ no re-upload needed) or edit `config.js` on GitHub (pencil icon).
   Requires Firebase (Level 2) for answers to flow between student devices and your
   dashboard; in device-only mode it works within one browser.
 - **Game modes:** as well as the standard Multiple Choice Quiz and My Mistakes, students get:
+
+  *Exam practice*
   - **📆 Daily Challenge** — five questions, the same for everyone, once a day; builds a day streak with perfect-run and streak XP bonuses, and its own daily leaderboard.
   - **💀 Survival** — sudden death: keep answering until one wrong answer ends the run; XP per correct answer climbs the deeper you go, with a longest-run leaderboard.
   - **📄 Exam Simulation** — a 20-question, 20-minute Section-I-style paper with free navigation, a question palette, pause/resume, an indicative HSC band (1–6) and a full worked review.
-- **Badges:** 48 achievements now — including mode badges (Day One, Iron Habit, Untouchable, Band 6 Standard, Full Marks) and milestones (Triple Century, Marathoner, Completionist, Grand Slam, Quick Thinker, Scholar, Professor, Redemption, Weekend Warrior).
+  - **🥊 Duels** — challenge any classmate to the same ten questions. You each play whenever you like; the result settles once you've both finished, and wins, losses and draws build a personal record.
+
+  *Concept practice* — built on a library of **251 key terms**, **216 NESA dot points**, **77 cause-and-effect chains** and **12 labelled diagrams**:
+  - **🔗 Matching** — pair terms with definitions, drawn from one syllabus area at a time so the distractors are genuinely close. Optional 60-second rounds and a "favour terms I've missed" filter.
+  - **🧠 Syllabus Drills** — four games on the "students learn about" dot points: *Where Does It Belong?*, *Fill the Subtopic*, *Odd One Out* and *Fill the Gap*.
+  - **🎴 Flashcards** — spaced repetition (a light SM-2). Rate each card Again / Hard / Good / Easy and the deck reschedules itself, so it concentrates on what isn't stuck yet.
+  - **📖 Definition Quiz** — multiple choice on terminology, with wrong options pulled from the same syllabus area. Can run in reverse (given the definition, name the term).
+  - **⛓️ Chain Builder** — rebuild a causal sequence step by step (e.g. *RBA cuts the cash rate → lending rates fall → …*), the skill short-answer and extended-response questions really test.
+  - **📐 Diagram Labelling** — tap a label, then tap where it belongs: the PPF, circular flow, business cycle, market equilibrium, demand shift, price ceiling and floor, elasticity, the labour market, negative externalities, the Lorenz curve and loanable funds.
+
+  Concept modes earn XP and feed the topic heatmap in your dashboard, but they are deliberately kept out of the exam-only badges and out of the topic-mastery calculations, so they can't be farmed for a Band 6 badge.
+- **Badges:** 77 achievements — including mode badges (Day One, Iron Habit, Untouchable, Band 6 Standard, Full Marks, Duellist, Champion, Walking Glossary, Card Shark, Chain Reaction, Cartographer, Syllabus Master) and milestones (Triple Century, Marathoner, Completionist, Grand Slam, Quick Thinker, Scholar, Professor, Redemption, Weekend Warrior).
 - **Hard Mode:** a separate pool of 540 advanced questions (90 per topic) requiring
   calculations, data-table analysis and graph reading (PPF, price ceilings, Lorenz
   curves, externalities). Hard questions earn double XP, get a 120-second timer in
@@ -172,3 +215,11 @@ no re-upload needed) or edit `config.js` on GitHub (pencil icon).
 - **Editing questions** — open `data.js`; each question is one JSON object with
   `q` (question), `opts` (four options), `ans` (index 0–3 of the correct option)
   and `expl` (explanation). Edit, save, refresh.
+- **Editing the concept library** — `glossary.js` (terms and definitions),
+  `syllabus-content.js` (NESA dot points, with the key terms that can be blanked
+  out for Fill the Gap), `chains.js` (cause-and-effect sequences, stored in the
+  correct order and shuffled at run time) and `diagrams.js` (SVG artwork plus the
+  label boxes). Each entry carries a `topic` and `sub` that must match the names in
+  `syllabus.js`, which is how results reach the right row of your topic heatmap.
+- **Duels don't appear** — duels need Firebase (Level 2); in device-only mode both
+  students would have to play on the same browser.

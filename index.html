@@ -134,6 +134,88 @@ details.rev pre{white-space:pre-wrap; font-family:inherit; font-size:.9rem; line
 .selfmarks .btn{min-width:48px; font-size:1.1rem; font-weight:800}
 .spinner{width:34px; height:34px; border:3px solid var(--line); border-top-color:var(--accent); border-radius:50%; margin:0 auto 12px; animation:spin 1s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
+/* ================= NEW MODES: duels, matching, flashcards, chains, diagrams, syllabus drills ================= */
+.lives{font-size:1.1rem; letter-spacing:2px}
+.duelrow{display:flex; justify-content:space-between; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid var(--line); font-size:.92rem; flex-wrap:wrap}
+.pill{display:inline-block; border-radius:99px; padding:2px 10px; font-size:.74rem; font-weight:800}
+.pill.win{background:rgba(46,213,115,.18); color:var(--good)}
+.pill.loss{background:rgba(227,77,104,.18); color:var(--bad)}
+.pill.draw{background:var(--bg2); color:var(--ink2)}
+.pill.wait{background:rgba(255,193,7,.18); color:var(--gold)}
+/* ---- matching ---- */
+.matchgrid{display:grid; grid-template-columns:1fr 1.4fr; gap:12px; margin-top:6px}
+@media(max-width:620px){.matchgrid{grid-template-columns:1fr}}
+.mcol{display:flex; flex-direction:column; gap:8px}
+.mcard{background:var(--card2); border:2px solid var(--line); border-radius:12px; padding:12px 14px; cursor:pointer; color:var(--ink); text-align:left; font-size:.92rem; line-height:1.45; transition:all .15s}
+.mcard:hover:not(:disabled){border-color:var(--accent2)}
+.mcard.term{font-weight:700; font-size:1rem}
+.mcard.sel{border-color:var(--accent); background:rgba(10,168,118,.25)}
+.mcard.hit{border-color:var(--good); background:rgba(0,214,143,.14); color:var(--ink2); cursor:default; animation:pop .3s ease}
+.mcard.miss{border-color:var(--bad); background:rgba(255,94,122,.16); animation:shake .35s ease}
+.mcard.done{opacity:.45}
+.mcolhead{font-size:.75rem; color:var(--ink2); text-transform:uppercase; letter-spacing:.05em; font-weight:700; margin-bottom:2px}
+.matchbar{display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:10px}
+.mrevrow{display:flex; gap:10px; padding:9px 0; border-bottom:1px solid var(--line); font-size:.9rem; line-height:1.5}
+.mrevrow .mk{flex:0 0 22px; font-size:1rem}
+/* ---- flashcards ---- */
+.flashcard{background:var(--card2); border:1px solid var(--line); border-radius:18px; padding:34px 24px; min-height:230px; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; cursor:pointer}
+.flashcard .ft{font-size:1.5rem; font-weight:800; line-height:1.35}
+.flashcard .fd{font-size:1.02rem; line-height:1.6; margin-top:14px; color:var(--ink)}
+.flashcard .ff{font-family:ui-monospace,Menlo,Consolas,monospace; font-size:.86rem; background:var(--bg2); border-radius:8px; padding:8px 12px; margin-top:12px; color:var(--accent2)}
+.flashcard .fh{font-size:.78rem; color:var(--ink2); margin-top:18px; text-transform:uppercase; letter-spacing:.06em}
+.ratebtns{display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:14px}
+@media(max-width:480px){.ratebtns{grid-template-columns:repeat(2,1fr)}}
+.ratebtn{border:2px solid var(--line); background:var(--card2); color:var(--ink); border-radius:12px; padding:12px 6px; font-weight:700; cursor:pointer; font-size:.9rem}
+.ratebtn small{display:block; font-weight:400; font-size:.7rem; color:var(--ink2); margin-top:3px}
+.ratebtn.again:hover{border-color:var(--bad)} .ratebtn.hard:hover{border-color:var(--gold)}
+.ratebtn.good:hover{border-color:var(--good)} .ratebtn.easy:hover{border-color:var(--accent2)}
+/* ---- chain builder ---- */
+.chainslot{display:flex; align-items:center; gap:10px; background:var(--bg2); border:1px dashed var(--line); border-radius:12px; padding:11px 14px; margin-bottom:8px; font-size:.93rem; line-height:1.45; min-height:46px}
+.chainslot.filled{background:rgba(0,214,143,.12); border:1px solid var(--good); border-style:solid}
+.chainslot .num{flex:0 0 26px; height:26px; border-radius:50%; background:var(--card2); color:var(--ink2); display:flex; align-items:center; justify-content:center; font-size:.78rem; font-weight:800}
+.chainslot.filled .num{background:var(--good); color:#03301f}
+.chainpool{display:flex; flex-direction:column; gap:8px}
+.chainchip{background:var(--card2); border:2px solid var(--line); border-radius:12px; padding:11px 14px; cursor:pointer; color:var(--ink); text-align:left; font-size:.93rem; line-height:1.45}
+.chainchip:hover:not(:disabled){border-color:var(--accent2)}
+.chainchip.miss{border-color:var(--bad); background:rgba(255,94,122,.16); animation:shake .35s ease}
+.chainchip.used{display:none}
+.chainwhy{background:rgba(10,168,118,.12); border:1px solid var(--accent); border-radius:12px; padding:12px 14px; margin-top:12px; font-size:.9rem; line-height:1.55}
+/* ---- diagram labelling ---- */
+.dgwrap{background:var(--bg2); border:1px solid var(--line); border-radius:14px; padding:8px; margin-bottom:12px}
+.dgwrap svg{width:100%; height:auto; display:block}
+.dgnote{fill:var(--ink2); font-size:12px}
+.dgaxis{fill:var(--ink); font-size:13px}
+.dgbig{fill:var(--ink); font-size:22px; font-weight:800}
+.dzone{fill:rgba(10,168,118,.16); stroke:var(--accent2); stroke-width:1.5; cursor:pointer; rx:8}
+.dzone.armed{fill:rgba(10,168,118,.4); stroke:var(--accent)}
+.dzone.hit{fill:rgba(0,214,143,.2); stroke:var(--good); cursor:default}
+.dzone.miss{fill:rgba(255,94,122,.28); stroke:var(--bad)}
+.dztext{fill:var(--ink); font-size:13px; text-anchor:middle; pointer-events:none}
+.dlead{stroke:var(--ink2); stroke-width:1.2; stroke-dasharray:3 3}
+.dgchips{display:flex; gap:8px; flex-wrap:wrap}
+.dgchip{background:var(--card2); border:2px solid var(--line); border-radius:10px; padding:9px 13px; cursor:pointer; color:var(--ink); font-size:.9rem; font-weight:600}
+.dgchip:hover:not(:disabled){border-color:var(--accent2)}
+.dgchip.sel{border-color:var(--accent); background:rgba(10,168,118,.25)}
+.dgchip.used{display:none}
+.dgpicker{display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:10px}
+.dgpick{background:var(--card2); border:1px solid var(--line); border-radius:12px; padding:14px; cursor:pointer; color:var(--ink); text-align:left}
+.dgpick:hover{border-color:var(--accent)}
+.dgpick .n{font-weight:700; font-size:.95rem} .dgpick .s{font-size:.76rem; color:var(--ink2); margin-top:4px}
+/* ---- syllabus drills ---- */
+.sylquote{background:var(--bg2); border-left:4px solid var(--accent2); border-radius:0 12px 12px 0; padding:16px 18px; font-size:1.08rem; line-height:1.6}
+.sylsub{font-size:1.25rem; font-weight:800; padding:6px 0}
+.sylblank{display:inline-block; min-width:70px; border-bottom:3px solid var(--gold); color:var(--gold); font-weight:800; letter-spacing:1px}
+.sylopts{display:grid; gap:10px; margin-top:16px}
+.sylopt{display:block; width:100%; text-align:left; background:var(--card2); border:2px solid var(--line); border-radius:12px; padding:14px 16px; color:var(--ink); font-size:.98rem; line-height:1.5; cursor:pointer; font-family:inherit; transition:all .15s}
+.sylopt:hover:not(.done){border-color:var(--accent2); transform:translateY(-1px)}
+.sylopt.sel{border-color:var(--accent); background:rgba(10,168,118,.24)}
+.sylopt.done{cursor:default}
+.sylopt.correct{background:rgba(0,214,143,.18); border-color:var(--good)}
+.sylopt.wrong{background:rgba(255,94,122,.16); border-color:var(--bad)}
+.sylopt.reveal{border-color:var(--good)}
+.sylfrom{display:block; margin-top:6px; font-size:.75rem; color:var(--ink2); font-style:italic}
+.menubtn.sylgame.sel{border-color:var(--accent); background:var(--card2)}
+</style>
 </style>
 </head>
 <body>
@@ -193,6 +275,13 @@ details.rev pre{white-space:pre-wrap; font-family:inherit; font-size:.9rem; line
       <button class="menubtn" onclick="showDaily()"><div class="e">📆</div><div class="t">Daily Challenge</div><div class="d" id="dailyDesc">5 questions · same for everyone</div></button>
       <button class="menubtn" onclick="showSurvival()"><div class="e">💀</div><div class="t">Survival</div><div class="d">One wrong answer ends the run</div></button>
       <button class="menubtn" onclick="showExam()"><div class="e">📄</div><div class="t">Exam Simulation</div><div class="d">20 questions · 20 minutes · HSC band</div></button>
+      <button class="menubtn" onclick="showDuels()"><div class="e">🥊</div><div class="t">Duels</div><div class="d" id="duelDesc">Challenge a classmate</div></button>
+      <button class="menubtn" onclick="showMatchSetup()"><div class="e">🔗</div><div class="t">Matching</div><div class="d" id="matchDesc">Pair terms with definitions</div></button>
+      <button class="menubtn" onclick="showSyl()"><div class="e">🧠</div><div class="t">Syllabus Drills</div><div class="d" id="sylDesc">Learn the dot points by heart</div></button>
+      <button class="menubtn" onclick="showFlash()"><div class="e">🎴</div><div class="t">Flashcards</div><div class="d" id="flashDesc">Spaced repetition on key terms</div></button>
+      <button class="menubtn" onclick="showDefSetup()"><div class="e">📖</div><div class="t">Definition Quiz</div><div class="d" id="defDesc">Multiple choice on terminology</div></button>
+      <button class="menubtn" onclick="showChainSetup()"><div class="e">⛓️</div><div class="t">Chain Builder</div><div class="d" id="chainDesc">Put cause and effect in order</div></button>
+      <button class="menubtn" onclick="showDiagramPick()"><div class="e">📐</div><div class="t">Diagram Labelling</div><div class="d" id="diagDesc">Label the key Preliminary diagrams</div></button>
       <button class="menubtn" onclick="showLeaderboard()"><div class="e">🏆</div><div class="t">Leaderboard</div><div class="d">Class rankings</div></button>
       <button class="menubtn" onclick="showProgress()"><div class="e">📈</div><div class="t">My Progress</div><div class="d">Scores, topics & badges</div></button>
     </div>
@@ -265,7 +354,7 @@ details.rev pre{white-space:pre-wrap; font-family:inherit; font-size:.9rem; line
     </div>
     <div class="card" id="resTopics"></div>
     <div class="center row" style="justify-content:center; padding-bottom:30px">
-      <button class="btn primary" onclick="showSetup('quiz')">Play again</button>
+      <button class="btn primary" id="resAgainBtn" onclick="showSetup('quiz')">Play again</button>
       <button class="btn" onclick="renderHome();go('home')">Home</button>
     </div>
   </div>
@@ -539,6 +628,20 @@ details.rev pre{white-space:pre-wrap; font-family:inherit; font-size:.9rem; line
     </div>
   </div>
 
+  <!-- ============ DUELS ============ -->
+  <div id="scr-duels" class="screen">
+    <a class="back" onclick="go('home')">← home</a>
+    <h1 style="margin:10px 0 4px">🥊 Duels</h1>
+    <p class="muted" style="margin-bottom:16px">Challenge anyone. You both get the same 10 questions and can play whenever — the result settles once you've both finished.</p>
+    <div class="card" id="duelRecord"></div>
+    <div class="card">
+      <h2>New challenge</h2>
+      <input type="text" id="duelSearch" placeholder="Search for an opponent..." style="margin-bottom:12px">
+      <div class="namegrid" id="duelNames"></div>
+    </div>
+    <div class="card"><h2>Your duels</h2><div id="duelList">Loading…</div></div>
+  </div>
+
   <div id="scr-peerresult" class="screen">
     <div class="card center" style="padding:30px">
       <div class="confetti" id="peerResEmoji"></div>
@@ -553,6 +656,296 @@ details.rev pre{white-space:pre-wrap; font-family:inherit; font-size:.9rem; line
       <button class="btn" onclick="renderHome();go('home')">Home</button>
     </div>
   </div>
+
+  <!-- ============ MATCHING SETUP ============ -->
+  <!-- ============ MATCHING SETUP ============ -->
+  <div id="scr-matchsetup" class="screen">
+    <a class="back" onclick="renderHome();go('home')">← home</a>
+    <h1 style="margin:10px 0 6px">🔗 Matching</h1>
+    <p class="muted" style="margin-bottom:16px">Tap a term, then tap its definition. First-time matches count as correct.</p>
+    <div class="card">
+      <h2>Pairs per round</h2>
+      <div class="row">
+        <button class="btn preset" data-mn="4">4</button>
+        <button class="btn preset sel" data-mn="6">6</button>
+        <button class="btn preset" data-mn="8">8</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>How many rounds?</h2>
+      <div class="row">
+        <button class="btn preset" data-mr="2">2</button>
+        <button class="btn preset sel" data-mr="3">3</button>
+        <button class="btn preset" data-mr="5">5</button>
+      </div>
+      <p class="muted" style="margin-top:8px" id="matchPoolInfo"></p>
+    </div>
+    <div class="card">
+      <h2>Topics <span class="muted" style="font-weight:400">(leave all off for a mix)</span></h2>
+      <div class="row" id="matchTopicBtns"></div>
+      <div id="matchSubWrap" style="display:none">
+        <p class="muted" style="margin-top:12px">Narrow to syllabus areas (optional):</p>
+        <div class="subselect" id="matchSubList"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="grid2">
+        <label class="opt"><input type="checkbox" id="matchTimed"> ⏱️ Timed rounds (60s each)</label>
+        <label class="opt"><input type="checkbox" id="matchWeak"> 🎯 Favour terms I've missed</label>
+      </div>
+    </div>
+    <div class="center" style="padding-bottom:30px">
+      <button class="btn primary" style="font-size:1.15rem; padding:16px 44px" onclick="startMatching()">Start matching 🔗</button>
+    </div>
+  </div>
+
+  <!-- ============ MATCHING GAME ============ -->
+  <div id="scr-match" class="screen">
+    <div class="matchbar">
+      <span class="chip" id="matchRound"></span>
+      <div class="pbar"><div id="matchProg" style="width:0%"></div></div>
+      <span class="timer" id="matchTimer" style="display:none"></span>
+      <button class="btn small ghost" onclick="quitMatching()">Quit</button>
+    </div>
+    <div class="card">
+      <div class="matchgrid">
+        <div>
+          <div class="mcolhead">Term</div>
+          <div class="mcol" id="matchTerms"></div>
+        </div>
+        <div>
+          <div class="mcolhead">Definition</div>
+          <div class="mcol" id="matchDefs"></div>
+        </div>
+      </div>
+      <div class="center" id="matchNextWrap" style="display:none; margin-top:16px">
+        <button class="btn primary" onclick="matchNextRound()" id="matchNextBtn">Next round →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ FLASHCARDS ============ -->
+  <div id="scr-flashintro" class="screen">
+    <a class="back" onclick="renderHome();go('home')">← home</a>
+    <h1 style="margin:10px 0 16px">🎴 Flashcards</h1>
+    <div class="card" id="flashIntroCard"></div>
+    <div class="card">
+      <h2>How it works</h2>
+      <p class="steps">Read the term, recall the definition, then flip the card and tell it how you went. Cards you find <b>hard</b> come back sooner; cards you find <b>easy</b> come back in weeks. Everything is scheduled per term, so the deck focuses itself on what you haven't learnt yet.</p>
+    </div>
+    <div class="center" style="padding-bottom:30px">
+      <button class="btn primary" style="font-size:1.15rem; padding:16px 44px" onclick="startFlash()" id="flashStartBtn">Start reviewing 🎴</button>
+    </div>
+  </div>
+
+  <div id="scr-flash" class="screen">
+    <div class="matchbar">
+      <span class="chip" id="flashCount"></span>
+      <div class="pbar"><div id="flashProg" style="width:0%"></div></div>
+      <button class="btn small ghost" onclick="quitFlash()">Finish</button>
+    </div>
+    <div class="card">
+      <div class="flashcard" id="flashCard" onclick="flipFlash()"></div>
+      <div id="flashRate" style="display:none">
+        <div class="ratebtns">
+          <button class="ratebtn again" onclick="rateFlash(0)">Again<small id="rlAgain"></small></button>
+          <button class="ratebtn hard"  onclick="rateFlash(1)">Hard<small id="rlHard"></small></button>
+          <button class="ratebtn good"  onclick="rateFlash(2)">Good<small id="rlGood"></small></button>
+          <button class="ratebtn easy"  onclick="rateFlash(3)">Easy<small id="rlEasy"></small></button>
+        </div>
+      </div>
+      <div class="center" id="flashFlipHint" style="margin-top:14px"><span class="muted">Tap the card to reveal the definition</span></div>
+    </div>
+  </div>
+
+  <!-- ============ DEFINITION QUIZ SETUP ============ -->
+  <div id="scr-defsetup" class="screen">
+    <a class="back" onclick="renderHome();go('home')">← home</a>
+    <h1 style="margin:10px 0 6px">📖 Definition Quiz</h1>
+    <p class="muted" style="margin-bottom:16px">Multiple choice built from the glossary. Wrong options come from the same syllabus area, so you have to know the difference.</p>
+    <div class="card">
+      <h2>How many questions?</h2>
+      <div class="row">
+        <button class="btn preset" data-dn="5">5</button>
+        <button class="btn preset sel" data-dn="10">10</button>
+        <button class="btn preset" data-dn="20">20</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Topics <span class="muted" style="font-weight:400">(leave all off for a mix)</span></h2>
+      <div class="row" id="defTopicBtns"></div>
+      <p class="muted" style="margin-top:10px" id="defPoolInfo"></p>
+    </div>
+    <div class="card">
+      <div class="grid2">
+        <label class="opt"><input type="checkbox" id="defReverse" checked> 🔄 Mix in reverse questions (given the definition, name the term)</label>
+        <label class="opt"><input type="checkbox" id="defWeak"> 🎯 Favour terms I've missed</label>
+      </div>
+    </div>
+    <div class="center" style="padding-bottom:30px">
+      <button class="btn primary" style="font-size:1.15rem; padding:16px 44px" onclick="startDefQuiz()">Start quiz 📖</button>
+    </div>
+  </div>
+
+  <div id="scr-def" class="screen">
+    <div class="matchbar">
+      <span class="chip" id="defCount"></span>
+      <div class="pbar"><div id="defProg" style="width:0%"></div></div>
+      <span class="streak" id="defStreak"></span>
+      <button class="btn small ghost" onclick="quitDef()">Quit</button>
+    </div>
+    <div class="card">
+      <div class="muted" id="defPrompt" style="font-size:.8rem; text-transform:uppercase; letter-spacing:.05em"></div>
+      <div id="defStem" style="font-size:1.15rem; font-weight:700; line-height:1.5; margin:10px 0 18px"></div>
+      <div class="mcol" id="defOptions"></div>
+      <div class="feedback" id="defFb">
+        <div class="fh" id="defFbHead"></div>
+        <div id="defFbBody" style="font-size:.94rem; line-height:1.55"></div>
+        <div id="defFbTags"></div>
+        <div class="center" style="margin-top:14px"><button class="btn primary" onclick="defNext()" id="defNextBtn">Next →</button></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ CHAIN BUILDER ============ -->
+  <div id="scr-chainsetup" class="screen">
+    <a class="back" onclick="renderHome();go('home')">← home</a>
+    <h1 style="margin:10px 0 6px">⛓️ Chain Builder</h1>
+    <p class="muted" style="margin-bottom:16px">Rebuild the causal chain in the right order — the skill short-answer and extended-response questions are really testing.</p>
+    <div class="card">
+      <h2>How many chains?</h2>
+      <div class="row">
+        <button class="btn preset" data-cn="3">3</button>
+        <button class="btn preset sel" data-cn="5">5</button>
+        <button class="btn preset" data-cn="8">8</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Topics <span class="muted" style="font-weight:400">(leave all off for a mix)</span></h2>
+      <div class="row" id="chainTopicBtns"></div>
+      <p class="muted" style="margin-top:10px" id="chainPoolInfo"></p>
+    </div>
+    <div class="center" style="padding-bottom:30px">
+      <button class="btn primary" style="font-size:1.15rem; padding:16px 44px" onclick="startChains()">Start building ⛓️</button>
+    </div>
+  </div>
+
+  <div id="scr-chain" class="screen">
+    <div class="matchbar">
+      <span class="chip" id="chainCount"></span>
+      <div class="pbar"><div id="chainProg" style="width:0%"></div></div>
+      <button class="btn small ghost" onclick="quitChains()">Quit</button>
+    </div>
+    <div class="card">
+      <h2 id="chainTitle" style="margin-bottom:4px"></h2>
+      <div class="muted" id="chainTopic" style="font-size:.82rem; margin-bottom:14px"></div>
+      <div id="chainSlots"></div>
+      <div class="mcolhead" style="margin:16px 0 6px" id="chainPoolHead">Tap the step that comes next</div>
+      <div class="chainpool" id="chainPool"></div>
+      <div id="chainWhyWrap" style="display:none">
+        <div class="chainwhy" id="chainWhy"></div>
+        <div class="center" style="margin-top:14px"><button class="btn primary" onclick="chainNext()" id="chainNextBtn">Next chain →</button></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ DIAGRAM LABELLING ============ -->
+  <div id="scr-diagpick" class="screen">
+    <a class="back" onclick="renderHome();go('home')">← home</a>
+    <h1 style="margin:10px 0 6px">📐 Diagram Labelling</h1>
+    <p class="muted" style="margin-bottom:16px">Tap a label, then tap where it belongs on the diagram.</p>
+    <div class="card">
+      <div class="center" style="margin-bottom:14px">
+        <button class="btn primary" onclick="startDiagrams(null)">🎲 Random run — every diagram</button>
+      </div>
+      <div class="dgpicker" id="diagPicker"></div>
+    </div>
+  </div>
+
+  <div id="scr-diag" class="screen">
+    <div class="matchbar">
+      <span class="chip" id="diagCount"></span>
+      <div class="pbar"><div id="diagProg" style="width:0%"></div></div>
+      <button class="btn small ghost" onclick="quitDiagrams()">Quit</button>
+    </div>
+    <div class="card">
+      <h2 id="diagTitle" style="margin-bottom:4px"></h2>
+      <div class="muted" id="diagTopic" style="font-size:.82rem; margin-bottom:10px"></div>
+      <div class="dgwrap" id="diagWrap"></div>
+      <div class="dgchips" id="diagChips"></div>
+      <div id="diagNoteWrap" style="display:none">
+        <div class="chainwhy" id="diagNote"></div>
+        <div class="center" style="margin-top:14px"><button class="btn primary" onclick="diagNext()" id="diagNextBtn">Next diagram →</button></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ SYLLABUS DRILLS ============ -->
+  <div id="scr-sylhub" class="screen">
+    <a class="back" onclick="renderHome();go('home')">← home</a>
+    <h1 style="margin:10px 0 4px">🧠 Syllabus Drills</h1>
+    <p class="muted" style="margin-bottom:14px">Four games built on the NESA “students learn about” dot points. Know where every dot point lives and half the exam is already written.</p>
+    <div class="card"><div class="statgrid" id="sylStats"></div></div>
+    <div class="card">
+      <h2>Pick a game</h2>
+      <div class="menu" id="sylGameBtns"></div>
+    </div>
+    <div class="card">
+      <h2>Topics</h2>
+      <div class="row" id="sylTopicBtns"></div>
+      <p class="muted" id="sylTopicNote" style="margin-top:8px"></p>
+      <h2 style="margin-top:18px">Rounds</h2>
+      <div class="row" id="sylLenBtns"></div>
+    </div>
+    <div class="card">
+      <h2>Your shakiest subtopics</h2>
+      <div id="sylWeak"></div>
+    </div>
+    <div class="center" style="padding-bottom:30px">
+      <button class="btn primary" style="font-size:1.15rem; padding:16px 44px" onclick="startSyl()">Start drill 🧠</button>
+    </div>
+  </div>
+
+  <div id="scr-syl" class="screen">
+    <div class="topbar">
+      <span class="chip" id="sylTitle"></span>
+      <span class="chip" id="sylCounter"></span>
+      <span class="streak" id="sylStreak" style="display:none"></span>
+      <button class="btn small ghost" onclick="quitSyl()">Quit</button>
+    </div>
+    <div class="pbar" style="margin-bottom:14px"><div id="sylProgress" style="width:0"></div></div>
+    <div class="card">
+      <p class="muted" id="sylLead" style="margin-bottom:12px"></p>
+      <div id="sylPrompt"></div>
+      <div class="sylopts" id="sylOpts"></div>
+      <div id="sylCheckWrap" style="margin-top:14px; display:none">
+        <button class="btn primary" id="sylCheckBtn" onclick="sylCheck()" disabled>Check my picks</button>
+      </div>
+      <div class="feedback" id="sylFeedback">
+        <div class="fh" id="sylFbHead"></div>
+        <div id="sylFbBody" style="line-height:1.6; font-size:.94rem"></div>
+        <div class="center" style="margin-top:14px">
+          <button class="btn primary" id="sylNextBtn" onclick="sylNext()">Next →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="scr-sylresult" class="screen">
+    <div class="card center" style="padding:30px">
+      <div class="confetti" id="sylResEmoji"></div>
+      <div class="bigscore" id="sylResScore"></div>
+      <div class="muted" id="sylResSub"></div>
+      <div id="sylResXp" style="margin-top:10px; font-weight:700; color:var(--accent2)"></div>
+      <div id="sylResBadges"></div>
+    </div>
+    <div class="card" id="sylResSubs"></div>
+    <div class="center row" style="justify-content:center; padding-bottom:30px">
+      <button class="btn primary" onclick="showSyl()">Drill again</button>
+      <button class="btn" onclick="renderHome();go('home')">Home</button>
+    </div>
+  </div>
+</div>
 </div>
 
 <div class="pauseveil" id="exPauseVeil">
@@ -568,6 +961,10 @@ details.rev pre{white-space:pre-wrap; font-family:inherit; font-size:.9rem; line
 <script src="syllabus.js"></script>
 <script src="data.js"></script>
 <script src="data-sa.js"></script>
+<script src="glossary.js"></script>
+<script src="syllabus-content.js"></script>
+<script src="chains.js"></script>
+<script src="diagrams.js"></script>
 <script src="store.js"></script>
 <script>
 "use strict";
@@ -684,6 +1081,66 @@ function renderHome(){
     stat(acc + '%','Accuracy') + stat(me.bestStreak,'Best streak') +
     stat(me.badges.length + '/' + BADGES.length,'Badges');
   $('mistakeCount').textContent = me.wrong.length ? me.wrong.length + ' questions to conquer' : 'Nothing to fix — nice!';
+
+  // ---- concept-mode tiles ----
+  me.terms = me.terms || {};
+  const termIds = Object.keys(me.terms);
+  $('matchDesc').textContent = termIds.length
+    ? termIds.length + ' of ' + GLOSSARY.length + ' terms practised'
+    : 'Pair terms with definitions';
+  const dueNow = dueTerms();
+  $('flashDesc').textContent = dueNow.due.length
+    ? '🔴 ' + dueNow.due.length + ' card' + (dueNow.due.length===1?'':'s') + ' due for review'
+    : dueNow.fresh.length < GLOSSARY.length
+      ? 'All caught up · ' + dueNow.fresh.length + ' new cards left'
+      : 'Spaced repetition on key terms';
+  $('defDesc').textContent = 'Multiple choice on ' + GLOSSARY.length + ' terms';
+  $('chainDesc').textContent = CHAINS.length + ' cause-and-effect chains';
+  const dgDone = Object.keys(me.diagrams || {}).length;
+  $('diagDesc').textContent = dgDone
+    ? dgDone + ' of ' + DIAGRAMS.length + ' diagrams attempted'
+    : DIAGRAMS.length + ' key Preliminary diagrams';
+  const sy = me.syl;
+  $('sylDesc').textContent = sy && sy.rounds
+    ? Math.round(sy.correct / sy.rounds * 100) + '% over ' + sy.rounds + ' rounds'
+    : SYL_ITEMS.length + ' dot points to master';
+  refreshDuelBadge();
+}
+
+async function refreshDuelBadge(){
+  try {
+    const duels = await Store.getDuelsFor(me.name);
+    settleDuels(duels);
+    const mine = Store.slug(me.name);
+    const yourTurn = duels.filter(x => !x.res[mine]).length;
+    const settled  = duels.filter(x => x.res[mine] && Object.keys(x.res).length > 1).length;
+    $('duelDesc').textContent = yourTurn
+      ? '🔴 ' + yourTurn + ' duel' + (yourTurn===1?'':'s') + ' waiting on you'
+      : settled ? 'Record: ' + (me.duels?.w||0) + 'W–' + (me.duels?.l||0) + 'L' : 'Challenge a classmate';
+  } catch(e){}
+}
+
+// Credit any duel that finished while you were away — the player who went first
+// leaves the duel 'pending', so their win/loss only lands the next time they look.
+function settleDuels(duels){
+  const mine = Store.slug(me.name);
+  let changed = false;
+  me.duels = me.duels || {w:0,l:0,d:0};
+  me.duelsSettled = me.duelsSettled || [];
+  for (const d of duels) {
+    if (me.duelsSettled.includes(d.id)) continue;
+    const opp = d.from === me.name ? d.to : d.from;
+    const out = duelOutcome(d.res[mine], d.res[Store.slug(opp)]);
+    if (out === 'pending') continue;
+    if (out === 'win') me.duels.w++; else if (out === 'loss') me.duels.l++; else me.duels.d++;
+    me.duelsSettled.push(d.id);
+    changed = true;
+  }
+  if (changed) {
+    evaluateBadges(me, null, QUESTIONS.length);
+    Store.saveStudent(me.name, me).catch(()=>{});
+  }
+  return changed;
 }
 function stat(v,l){ return `<div class="stat"><div class="v">${v}</div><div class="l">${l}</div></div>`; }
 
@@ -924,16 +1381,45 @@ async function finishQuiz(){
     me.survival = s;
     attempt.runLength = quiz.correct;
   }
+  if (quiz.mode === 'duel') attempt.duelId = quiz.duelId;
   quiz.xp += quiz.bonus;
   // best-ever Hard Mode streak (for the Deep Thinker badge)
   me.hardStreak = Math.max(me.hardStreak || 0, quiz.hardStreak || 0);
-  // update student record
-  me.xp += quiz.xp;
-  me.bestStreak = Math.max(me.bestStreak, quiz.bestStreak);
+  const newBadges = commitAttempt(attempt, quiz.answers, quiz.xp, quiz.bestStreak);
+
+  // duels settle against the opponent's stored result
+  let duelInfo = null;
+  if (quiz.mode === 'duel') {
+    const duel = await Store.saveDuelResult(quiz.duelId, me.name,
+      {c: attempt.c, n: attempt.n, timeSec, d: Date.now()});
+    if (duel) {
+      const oppName = duel.from === me.name ? duel.to : duel.from;
+      const mine = duel.res[Store.slug(me.name)], theirs = duel.res[Store.slug(oppName)];
+      const outcome = duelOutcome(mine, theirs);
+      if (outcome !== 'pending' && !(me.duelsSettled || []).includes(duel.id)) {
+        me.duels = me.duels || {w:0,l:0,d:0};
+        if (outcome === 'win') me.duels.w++; else if (outcome === 'loss') me.duels.l++; else me.duels.d++;
+        me.duelsSettled = [...(me.duelsSettled || []), duel.id];
+        newBadges.push(...evaluateBadges(me, attempt, QUESTIONS.length));
+      }
+      duelInfo = {oppName, mine, theirs, outcome};
+    }
+  }
+
+  await Store.saveStudent(me.name, me);
+  renderResult(attempt, newBadges, duelInfo);
+}
+
+// Shared bookkeeping for every mode that produces an attempt. Concept modes pass
+// an empty `answers` array so glossary/chain/diagram ids can never reach me.wrong
+// or me.seen — My Mistakes stays strictly a bank of exam questions.
+function commitAttempt(attempt, answers, xpGain, bestStreak){
+  me.xp += xpGain;
+  me.bestStreak = Math.max(me.bestStreak, bestStreak || 0);
   me.attempts.push(attempt);
   me.lastSeen = me.lastSeen || {};
   const t = me.totals; t.cleared = t.cleared || 0;
-  for (const a of quiz.answers) {
+  for (const a of answers) {
     me.seen[a.id] = (me.seen[a.id] || 0) + 1;
     me.lastSeen[a.id] = Date.now();
     if (a.right) { if (me.wrong.includes(a.id)) { t.cleared++; me.wrong = me.wrong.filter(id => id !== a.id); } }
@@ -942,24 +1428,39 @@ async function finishQuiz(){
   t.answered += attempt.n; t.correct += attempt.c;
   t.hard = t.hard || [0,0];
   const qById = {}; QUESTIONS.forEach(q => qById[q.id] = q);
-  for (const a of quiz.answers) {
+  for (const a of answers) {
     if (qById[a.id] && qById[a.id].diff === 'hard') { t.hard[1]++; if (a.right) t.hard[0]++; }
   }
-  for (const [topic, [c, tot]] of Object.entries(quiz.topics)) {
+  // perTopic is the blended figure the dashboard and My Progress report on.
+  // perTopicQ counts exam questions only, so the topic-mastery badges can't be
+  // farmed through the (much easier) concept modes.
+  t.perTopicQ = t.perTopicQ || {};
+  const countsAsExam = !isConceptMode(attempt.mode);
+  for (const [topic, [c, tot]] of Object.entries(attempt.topics)) {
     const p = t.perTopic[topic] = t.perTopic[topic] || [0,0];
     p[0] += c; p[1] += tot;
+    if (countsAsExam) {
+      const q = t.perTopicQ[topic] = t.perTopicQ[topic] || [0,0];
+      q[0] += c; q[1] += tot;
+    }
   }
-  for (const [key, [c, tot]] of Object.entries(quiz.subs)) {
+  for (const [key, [c, tot]] of Object.entries(attempt.subs)) {
     const p = t.perSub[key] = t.perSub[key] || [0,0];
     p[0] += c; p[1] += tot;
   }
-  const newBadges = evaluateBadges(me, attempt, QUESTIONS.length);
-  await Store.saveStudent(me.name, me);
-  renderResult(attempt, newBadges);
+  return evaluateBadges(me, attempt, QUESTIONS.length);
 }
-function renderResult(attempt, newBadges){
+function renderResult(attempt, newBadges, duelInfo){
   const pct = attempt.n ? Math.round(attempt.c / attempt.n * 100) : 0;
-  if (attempt.mode === 'survival') {
+  if (attempt.mode === 'duel' && duelInfo) {
+    const {oppName, theirs, outcome} = duelInfo;
+    $('resEmoji').textContent = outcome === 'win' ? '🥊🏆' : outcome === 'loss' ? '🥊' : outcome === 'draw' ? '🤝' : '⏳';
+    $('resScore').textContent = attempt.c + ' / ' + attempt.n;
+    $('resSub').textContent = outcome === 'pending'
+      ? 'Waiting on ' + oppName + ' to play — you scored ' + attempt.c + '/' + attempt.n + ' in ' + fmtTime(attempt.timeSec)
+      : (outcome === 'win' ? '🏆 You beat ' : outcome === 'loss' ? 'Beaten by ' : 'Dead heat with ') + oppName +
+        ' — ' + attempt.c + '–' + theirs.c + ' (' + fmtTime(attempt.timeSec) + ' v ' + fmtTime(theirs.timeSec) + ')';
+  } else if (attempt.mode === 'survival') {
     const best = me.survival.best;
     const isPb = attempt.runLength >= best && attempt.runLength > 0;
     $('resEmoji').textContent = isPb ? '🏆💀🏆' : attempt.runLength >= 10 ? '💀🔥' : '💀';
@@ -984,6 +1485,8 @@ function renderResult(attempt, newBadges){
     html += `<div class="topicrow"><span class="tl">${topic}</span><div class="tbar"><div style="width:${p}%; background:${TOPIC_COLORS[topic]}"></div></div><span class="muted" style="width:52px; text-align:right">${c}/${tot}</span></div>`;
   }
   $('resTopics').innerHTML = html;
+  $('resAgainBtn').textContent = 'Play again';
+  $('resAgainBtn').onclick = () => showSetup('quiz');
   quiz = null;
   go('result');
 }
@@ -1489,6 +1992,850 @@ function showProgress(){
   $('progBadges').innerHTML = BADGES.map(b =>
     `<div class="badge ${me.badges.includes(b.id)?'on':''}"><div class="be">${b.emoji}</div><div class="bn">${b.name}</div><div class="bd">${b.desc}</div></div>`).join('');
 }
+
+// ================= DUELS =================
+let myDuels = [];
+async function showDuels(){
+  go('duels');
+  myDuels = await Store.getDuelsFor(me.name);
+  settleDuels(myDuels);
+  const rec = me.duels || {w:0,l:0,d:0};
+  $('duelRecord').innerHTML = `<div class="row" style="justify-content:center; gap:26px">
+    <div class="center"><div class="bigstat" style="color:var(--good)">${rec.w}</div><div class="muted">won</div></div>
+    <div class="center"><div class="bigstat" style="color:var(--bad)">${rec.l}</div><div class="muted">lost</div></div>
+    <div class="center"><div class="bigstat" style="color:var(--ink2)">${rec.d}</div><div class="muted">drawn</div></div></div>`;
+  renderDuelNames('');
+  renderDuelList();
+}
+function renderDuelNames(q){
+  const opponents = roster.filter(n => n !== me.name && n.toLowerCase().includes(q));
+  $('duelNames').innerHTML = opponents.length
+    ? opponents.map(n => `<button class="namebtn" onclick="challenge(${JSON.stringify(n).replace(/"/g,'&quot;')})">${esc(n)}</button>`).join('')
+    : '<p class="muted">No one to challenge yet.</p>';
+}
+$('duelSearch').addEventListener('input', e => renderDuelNames(e.target.value.toLowerCase()));
+
+async function challenge(name){
+  const open = myDuels.find(d => !d.res[Store.slug(me.name)] &&
+    ((d.from === me.name && d.to === name) || (d.from === name && d.to === me.name)));
+  if (open) { alert('You already have an unplayed duel with ' + name + ' — play that one first.'); return; }
+  if (!confirm('Challenge ' + name + ' to a 10-question duel?')) return;
+  const duel = await Store.createDuel(me.name, name, []);
+  myDuels = await Store.getDuelsFor(me.name);
+  renderDuelList();
+  if (confirm('Challenge sent! Play your half now?')) playDuel(duel.id);
+}
+
+function duelQuestions(id){ return seededPick(QUESTIONS.filter(q => !q.diff), 10, 'prelim-duel-' + id); }
+
+function playDuel(id){
+  const duel = myDuels.find(d => d.id === id);
+  if (!duel) return;
+  if (duel.res[Store.slug(me.name)]) { alert("You've already played this duel."); return; }
+  launchQuiz(duelQuestions(id), 'duel', false, {duelId: id});
+}
+
+function renderDuelList(){
+  if (!myDuels.length) { $('duelList').innerHTML = '<p class="muted">No duels yet — challenge someone above.</p>'; return; }
+  $('duelList').innerHTML = myDuels.map(d => {
+    const opp = d.from === me.name ? d.to : d.from;
+    const mine = d.res[Store.slug(me.name)], theirs = d.res[Store.slug(opp)];
+    const out = duelOutcome(mine, theirs);
+    let right, pill;
+    if (!mine) {
+      pill = `<span class="pill wait">your turn</span>`;
+      right = `<button class="btn small primary" onclick="playDuel('${d.id}')">Play</button>`;
+    } else if (!theirs) {
+      pill = `<span class="pill wait">waiting</span>`;
+      right = `<span class="muted">you scored ${mine.c}/${mine.n}</span>`;
+    } else {
+      pill = `<span class="pill ${out}">${out === 'win' ? 'won' : out === 'loss' ? 'lost' : 'draw'}</span>`;
+      right = `<span class="muted">${mine.c}–${theirs.c} · ${fmtTime(mine.timeSec)} v ${fmtTime(theirs.timeSec)}</span>`;
+    }
+    return `<div class="duelrow"><span><b>${esc(opp)}</b> ${pill}</span>${right}</div>`;
+  }).join('');
+}
+
+function termStats(id){ return (me && me.terms && me.terms[id]) || null; }
+
+// ================= MATCHING =================
+// Pairs terms with definitions. Each term counts as one "question": matched on
+// the first try = correct. Results are written through commitAttempt in the same
+// {n, c, topics, subs} shape as every other mode, so XP, badges, My Progress and
+// the teacher's topic analysis all pick it up with no extra plumbing.
+let msel = { pairs: 6, rounds: 3, topics: new Set(), subs: new Set() };
+let mt = null;          // active matching session
+let mTick = null;
+const MATCH_SECONDS = 60;
+
+function showMatchSetup(){
+  if (!$('matchTopicBtns').children.length) {
+    $('matchTopicBtns').innerHTML = Object.keys(SYLLABUS).map(t =>
+      `<button class="btn topicbtn mtopic" data-t="${t}">${t}</button>`).join('');
+    document.querySelectorAll('.mtopic').forEach(b => b.addEventListener('click', () => {
+      const t = b.dataset.t;
+      if (msel.topics.has(t)) { msel.topics.delete(t); b.classList.remove('sel'); }
+      else { msel.topics.add(t); b.classList.add('sel'); }
+      renderMatchSubs(); updateMatchPool();
+    }));
+    document.querySelectorAll('[data-mn]').forEach(b => b.addEventListener('click', () => {
+      document.querySelectorAll('[data-mn]').forEach(x => x.classList.remove('sel'));
+      b.classList.add('sel'); msel.pairs = +b.dataset.mn; updateMatchPool();
+    }));
+    document.querySelectorAll('[data-mr]').forEach(b => b.addEventListener('click', () => {
+      document.querySelectorAll('[data-mr]').forEach(x => x.classList.remove('sel'));
+      b.classList.add('sel'); msel.rounds = +b.dataset.mr; updateMatchPool();
+    }));
+  }
+  updateMatchPool();
+  go('matchsetup');
+}
+function renderMatchSubs(){
+  if (!msel.topics.size) { $('matchSubWrap').style.display='none'; msel.subs.clear(); return; }
+  $('matchSubWrap').style.display = 'block';
+  let html = '';
+  for (const t of msel.topics) {
+    for (const s of SYLLABUS[t]) {
+      const key = t + '|' + s;
+      html += `<label class="opt"><input type="checkbox" data-k="${key}" ${msel.subs.has(key)?'checked':''} onchange="toggleMatchSub(this)"> <span style="color:${TOPIC_COLORS[t]}">●</span> ${esc(s)} <span class="muted">(${t})</span></label>`;
+    }
+  }
+  $('matchSubList').innerHTML = html;
+  [...msel.subs].forEach(k => { if (!msel.topics.has(k.split('|')[0])) msel.subs.delete(k); });
+}
+function toggleMatchSub(cb){ cb.checked ? msel.subs.add(cb.dataset.k) : msel.subs.delete(cb.dataset.k); updateMatchPool(); }
+function matchPool(){
+  return GLOSSARY.filter(g => {
+    if (msel.topics.size && !msel.topics.has(g.topic)) return false;
+    if (msel.subs.size && !msel.subs.has(g.topic + '|' + g.sub)) return false;
+    return true;
+  });
+}
+function updateMatchPool(){
+  const pool = matchPool(), need = msel.pairs * msel.rounds;
+  $('matchPoolInfo').textContent = pool.length + ' terms available · ' + need + ' will be used' +
+    (pool.length < need ? ' (terms will repeat)' : '');
+}
+
+// Definitions must be distinguishable, so a round is drawn from one sub-topic
+// where possible — matching "Tariff" against four unrelated definitions is too easy.
+function buildRounds(pool){
+  const weak = $('matchWeak') && $('matchWeak').checked;
+  const score = g => {
+    const s = termStats(g.id);
+    if (!s || !s.seen) return weak ? 1 : 0;
+    return weak ? 2 + (s.miss / s.seen) * 3 : 0;
+  };
+  const bySub = {};
+  for (const g of pool) (bySub[g.topic + '|' + g.sub] = bySub[g.topic + '|' + g.sub] || []).push(g);
+  const rounds = [];
+  let leftovers = [];
+  const keys = shuffleArr(Object.keys(bySub));
+  for (const k of keys) {
+    const group = shuffleArr(bySub[k]).sort((a,b) => score(b) - score(a));
+    while (group.length >= msel.pairs && rounds.length < msel.rounds) rounds.push(group.splice(0, msel.pairs));
+    leftovers.push(...group);
+  }
+  leftovers = shuffleArr(leftovers).sort((a,b) => score(b) - score(a));
+  while (rounds.length < msel.rounds) {
+    if (leftovers.length >= msel.pairs) rounds.push(leftovers.splice(0, msel.pairs));
+    else if (pool.length >= msel.pairs) rounds.push(shuffleArr([...pool]).slice(0, msel.pairs));
+    else break;
+  }
+  return rounds.slice(0, msel.rounds);
+}
+function shuffleArr(a){ const r = [...a]; for (let i = r.length-1; i > 0; i--) { const j = Math.floor(Math.random()*(i+1)); [r[i],r[j]] = [r[j],r[i]]; } return r; }
+
+function startMatching(){
+  const pool = matchPool();
+  if (pool.length < msel.pairs) { alert('Pick at least ' + msel.pairs + ' terms worth of topics.'); return; }
+  const rounds = buildRounds(pool);
+  if (!rounds.length) return;
+  me.terms = me.terms || {};
+  mt = {
+    rounds, r: -1, t0: Date.now(),
+    timed: $('matchTimed').checked,
+    correct: 0, total: 0, xp: 0, streak: 0, bestStreak: 0,
+    topics: {}, subs: {}, results: [], sel: null, locked: 0
+  };
+  go('match');
+  matchNextRound();
+}
+function matchNextRound(){
+  clearInterval(mTick);
+  mt.r++;
+  if (mt.r >= mt.rounds.length) { finishMatching(); return; }
+  const round = mt.rounds[mt.r];
+  mt.locked = 0; mt.sel = null; mt.tries = {};
+  $('matchNextWrap').style.display = 'none';
+  $('matchRound').textContent = 'Round ' + (mt.r+1) + ' / ' + mt.rounds.length;
+  $('matchProg').style.width = (mt.r / mt.rounds.length * 100) + '%';
+
+  $('matchTerms').innerHTML = shuffleArr(round).map(g =>
+    `<button class="mcard term" data-id="${g.id}" data-side="t" onclick="matchTap(this)">${esc(g.term)}</button>`).join('');
+  $('matchDefs').innerHTML = shuffleArr(round).map(g =>
+    `<button class="mcard" data-id="${g.id}" data-side="d" onclick="matchTap(this)">${esc(g.def)}</button>`).join('');
+
+  if (mt.timed) {
+    $('matchTimer').style.display = 'inline';
+    let left = MATCH_SECONDS;
+    const paint = () => {
+      $('matchTimer').textContent = left + 's';
+      $('matchTimer').classList.toggle('low', left <= 10);
+    };
+    paint();
+    mTick = setInterval(() => {
+      left--; paint();
+      if (left <= 0) { clearInterval(mTick); timeoutRound(); }
+    }, 1000);
+  } else $('matchTimer').style.display = 'none';
+}
+function matchTap(el){
+  if (el.classList.contains('hit')) return;
+  const prev = mt.sel;
+  if (prev === el) { el.classList.remove('sel'); mt.sel = null; return; }
+  // first tap, or tapping another card on the same side: just move the selection
+  if (!prev || prev.dataset.side === el.dataset.side) {
+    if (prev) prev.classList.remove('sel');
+    el.classList.add('sel'); mt.sel = el; return;
+  }
+  const id = el.dataset.id;
+  if (prev.dataset.id === id) {
+    prev.classList.remove('sel');
+    prev.classList.add('hit'); el.classList.add('hit');
+    mt.sel = null; mt.locked++;
+    scoreTerm(id, !mt.tries[id]);
+    if (mt.locked === mt.rounds[mt.r].length) roundComplete();
+  } else {
+    // wrong pair — the term is now marked as missed, but stays in play
+    const termId = prev.dataset.side === 't' ? prev.dataset.id : id;
+    mt.tries[termId] = (mt.tries[termId] || 0) + 1;
+    mt.streak = 0;
+    const a = prev, b = el;
+    a.classList.remove('sel'); a.classList.add('miss'); b.classList.add('miss');
+    mt.sel = null;
+    setTimeout(() => { a.classList.remove('miss'); b.classList.remove('miss'); }, 380);
+  }
+}
+function scoreTerm(id, firstTry){
+  const g = GLOSSARY.find(x => x.id === id);
+  mt.total++;
+  const tp = mt.topics[g.topic] = mt.topics[g.topic] || [0,0];
+  const sk = g.topic + '|' + g.sub;
+  const sp = mt.subs[sk] = mt.subs[sk] || [0,0];
+  tp[1]++; sp[1]++;
+  if (firstTry) {
+    mt.correct++; tp[0]++; sp[0]++;
+    mt.streak++; mt.bestStreak = Math.max(mt.bestStreak, mt.streak);
+    mt.xp += (typeof QUIZ_OPTIONS !== 'undefined' && QUIZ_OPTIONS.xpPerMatch != null ? QUIZ_OPTIONS.xpPerMatch : 5);
+  } else mt.streak = 0;
+  const rec = me.terms[id] = me.terms[id] || {seen:0, miss:0, last:0};
+  rec.seen++; rec.last = Date.now();
+  if (!firstTry) rec.miss++;
+  mt.results.push({id, term: g.term, firstTry, tries: (mt.tries[id] || 0) + 1});
+}
+// time ran out: everything still unmatched is scored as missed and revealed
+function timeoutRound(){
+  if (!mt) return;
+  document.querySelectorAll('#matchTerms .mcard').forEach(el => {
+    if (!el.classList.contains('hit')) {
+      mt.tries[el.dataset.id] = (mt.tries[el.dataset.id] || 0) + 1;
+      scoreTerm(el.dataset.id, false);
+      el.classList.add('miss');
+    }
+  });
+  revealRound();
+}
+function roundComplete(){
+  clearInterval(mTick);
+  setTimeout(revealRound, 450);
+}
+function revealRound(){
+  if (!mt) return;               // the round was quit before the reveal timer fired
+  clearInterval(mTick);
+  document.querySelectorAll('#matchTerms .mcard, #matchDefs .mcard').forEach(el => {
+    el.classList.add('done'); el.onclick = null;
+  });
+  $('matchNextWrap').style.display = 'block';
+  $('matchNextBtn').textContent = (mt.r + 1 >= mt.rounds.length) ? 'See results →' : 'Next round →';
+}
+function quitMatching(){
+  if (confirm('Quit matching? This round will not be saved.')) {
+    clearInterval(mTick); mt = null; renderHome(); go('home');
+  }
+}
+async function finishMatching(){
+  clearInterval(mTick);
+  const timeSec = Math.round((Date.now() - mt.t0)/1000);
+  const attempt = {
+    d: Date.now(), n: mt.total, c: mt.correct, timeSec,
+    timed: mt.timed, mode: 'matching', topics: mt.topics, subs: mt.subs
+  };
+  if (mt.total && mt.correct === mt.total) mt.bonus = 25; else mt.bonus = 0;
+  mt.xp += mt.bonus;
+  // answers array is empty on purpose: My Mistakes is a bank of exam
+  // questions, and glossary ids must never leak into me.wrong / me.seen.
+  // bestStreak is passed as 0 as well — the streak badges are meant to reward
+  // consecutive exam questions, and matching pairs are a much easier win.
+  const newBadges = commitAttempt(attempt, [], mt.xp, 0);
+  await Store.saveStudent(me.name, me);
+
+  const missed = mt.results.filter(r => !r.firstTry);
+  const pct = attempt.n ? Math.round(attempt.c / attempt.n * 100) : 0;
+  $('resEmoji').textContent = pct === 100 ? '🔗🏆' : pct >= 80 ? '🔗🎉' : pct >= 60 ? '🔗💪' : '🔗📚';
+  $('resScore').textContent = attempt.c + ' / ' + attempt.n;
+  $('resSub').textContent = pct + '% matched first try · ' + fmtTime(timeSec) +
+    (mt.bestStreak >= 3 ? ' · best streak ' + mt.bestStreak + ' 🔥' : '');
+  $('resXp').textContent = mt.xp ? '+' + mt.xp + ' XP earned' + (mt.bonus ? ' (includes +' + mt.bonus + ' clean sweep bonus)' : '') : '';
+  $('resBadges').innerHTML = newBadges.map(b =>
+    `<div class="newbadge"><span style="font-size:1.6rem">${b.emoji}</span><div style="text-align:left"><b>Badge unlocked: ${b.name}</b><div class="muted">${b.desc}</div></div></div>`).join('');
+
+  let html = '<h2>Topic breakdown</h2>';
+  for (const [topic, [c, tot]] of Object.entries(attempt.topics)) {
+    html += `<div class="topicrow"><span class="tl">${topic}</span><div class="tbar"><div style="width:${tot?c/tot*100:0}%; background:${TOPIC_COLORS[topic]}"></div></div><span class="muted" style="width:52px; text-align:right">${c}/${tot}</span></div>`;
+  }
+  if (missed.length) {
+    html += '<h2 style="margin-top:18px">Worth another look</h2>' + missed.map(r => {
+      const g = GLOSSARY.find(x => x.id === r.id);
+      return `<div class="mrevrow"><span class="mk">📌</span><span><b>${esc(g.term)}</b> — ${esc(g.def)}</span></div>`;
+    }).join('');
+  } else {
+    html += '<p class="muted" style="margin-top:18px">Every pair on the first try. Nothing to revise. 🎯</p>';
+  }
+  $('resTopics').innerHTML = html;
+  $('resAgainBtn').textContent = 'Match again';
+  $('resAgainBtn').onclick = () => showMatchSetup();
+  mt = null;
+  go('result');
+}
+
+// ---- shared helper: finish any glossary/concept mode through the normal pipeline ----
+// Keeps XP, badges, My Progress and the teacher's topic analysis consistent, while
+// never letting glossary/chain/diagram ids reach me.wrong or me.seen (My Mistakes
+// is strictly a bank of exam questions).
+async function finishConceptMode(o){
+  const attempt = {
+    d: Date.now(), n: o.n, c: o.c, timeSec: o.timeSec, timed: !!o.timed,
+    mode: o.mode, topics: o.topics, subs: o.subs
+  };
+  // lifetime per-mode counts drive the cumulative badges (Card Shark, Chain Reaction)
+  me.conceptTotals = me.conceptTotals || {};
+  me.conceptTotals[o.mode] = (me.conceptTotals[o.mode] || 0) + (o.mode === 'chains' ? o.c : o.n);
+  const newBadges = commitAttempt(attempt, [], o.xp, 0);
+  await Store.saveStudent(me.name, me);
+  const pct = attempt.n ? Math.round(attempt.c / attempt.n * 100) : 0;
+  $('resEmoji').textContent = o.emoji(pct);
+  $('resScore').textContent = o.scoreText || (attempt.c + ' / ' + attempt.n);
+  $('resSub').textContent = o.subText;
+  $('resXp').textContent = o.xp ? '+' + o.xp + ' XP earned' + (o.bonus ? ' (includes +' + o.bonus + ' bonus)' : '') : '';
+  $('resBadges').innerHTML = newBadges.map(b =>
+    `<div class="newbadge"><span style="font-size:1.6rem">${b.emoji}</span><div style="text-align:left"><b>Badge unlocked: ${b.name}</b><div class="muted">${b.desc}</div></div></div>`).join('');
+  let html = '<h2>Topic breakdown</h2>';
+  for (const [topic, [c, tot]] of Object.entries(attempt.topics)) {
+    html += `<div class="topicrow"><span class="tl">${topic}</span><div class="tbar"><div style="width:${tot?c/tot*100:0}%; background:${TOPIC_COLORS[topic]}"></div></div><span class="muted" style="width:52px; text-align:right">${c}/${tot}</span></div>`;
+  }
+  html += o.reviewHtml || '';
+  $('resTopics').innerHTML = html;
+  $('resAgainBtn').textContent = o.againLabel;
+  $('resAgainBtn').onclick = o.again;
+  go('result');
+  return newBadges;
+}
+// record a glossary term's outcome and keep its scheduling data alive
+function trackTerm(id, right){
+  me.terms = me.terms || {};
+  const rec = me.terms[id] = me.terms[id] || {seen:0, miss:0, last:0, ease:2.5, ivl:0, due:0};
+  rec.seen++; rec.last = Date.now();
+  if (!right) rec.miss++;
+  return rec;
+}
+function tallyInto(topics, subs, topic, sub, right){
+  const tp = topics[topic] = topics[topic] || [0,0];
+  const sk = topic + '|' + sub;
+  const sp = subs[sk] = subs[sk] || [0,0];
+  tp[1]++; sp[1]++;
+  if (right) { tp[0]++; sp[0]++; }
+}
+// generic topic-filter button strip used by the concept setup screens
+function buildTopicStrip(hostId, set, onChange){
+  if ($(hostId).children.length) return;
+  $(hostId).innerHTML = Object.keys(SYLLABUS).map(t =>
+    `<button class="btn topicbtn" data-t="${t}">${t}</button>`).join('');
+  [...$(hostId).children].forEach(b => b.addEventListener('click', () => {
+    const t = b.dataset.t;
+    if (set.has(t)) { set.delete(t); b.classList.remove('sel'); }
+    else { set.add(t); b.classList.add('sel'); }
+    onChange();
+  }));
+}
+
+// ================= FLASHCARDS (spaced repetition) =================
+// A light SM-2: each term carries an ease factor and an interval in days.
+// Rating a card schedules its next appearance, so the deck self-prioritises.
+const FLASH_SESSION = 20;
+let fl = null;
+
+function termSched(id){
+  const r = (me.terms && me.terms[id]) || null;
+  return r ? {ease: r.ease ?? 2.5, ivl: r.ivl ?? 0, due: r.due ?? 0, seen: r.seen || 0} : null;
+}
+function dueTerms(){
+  const now = Date.now();
+  const due = [], fresh = [];
+  for (const g of GLOSSARY) {
+    const s = termSched(g.id);
+    if (!s || !s.seen) fresh.push(g);
+    else if ((s.due || 0) <= now) due.push(g);
+  }
+  due.sort((a,b) => (termSched(a.id).due || 0) - (termSched(b.id).due || 0));
+  return {due, fresh};
+}
+function showFlash(){
+  const {due, fresh} = dueTerms();
+  const total = Math.min(FLASH_SESSION, due.length + fresh.length);
+  $('flashIntroCard').innerHTML = `<div class="statgrid">
+      ${stat(due.length, 'Due for review')}
+      ${stat(fresh.length, 'Not seen yet')}
+      ${stat(GLOSSARY.length - fresh.length, 'In your deck')}
+    </div>
+    <p class="muted" style="margin-top:12px">${total
+      ? 'This session will show ' + total + ' card' + (total===1?'':'s') + ' — due cards first, then new ones.'
+      : 'Nothing is due right now. Come back tomorrow, or review anyway to get ahead.'}</p>`;
+  $('flashStartBtn').textContent = total ? 'Start reviewing 🎴' : 'Review ahead anyway 🎴';
+  go('flashintro');
+}
+function startFlash(){
+  const {due, fresh} = dueTerms();
+  let deck = [...due, ...shuffleArr(fresh)].slice(0, FLASH_SESSION);
+  if (!deck.length) deck = shuffleArr([...GLOSSARY]).slice(0, FLASH_SESSION);
+  me.terms = me.terms || {};
+  fl = {deck, i: 0, t0: Date.now(), good: 0, xp: 0, topics: {}, subs: {}, results: [], flipped: false};
+  go('flash');
+  showFlashCard();
+}
+function showFlashCard(){
+  if (fl.i >= fl.deck.length) { finishFlash(); return; }
+  const g = fl.deck[fl.i];
+  fl.flipped = false;
+  $('flashCount').textContent = 'Card ' + (fl.i+1) + ' / ' + fl.deck.length;
+  $('flashProg').style.width = (fl.i / fl.deck.length * 100) + '%';
+  $('flashRate').style.display = 'none';
+  $('flashFlipHint').style.display = 'block';
+  const s = termSched(g.id);
+  $('flashCard').innerHTML = `<div class="ft">${esc(g.term)}</div>
+    <div class="fh">${esc(g.sub)}${s && s.seen ? ' · seen ' + s.seen + '×' : ' · new card'}</div>`;
+}
+function flipFlash(){
+  if (fl.flipped) return;
+  fl.flipped = true;
+  const g = fl.deck[fl.i];
+  $('flashCard').innerHTML = `<div class="ft" style="font-size:1.15rem">${esc(g.term)}</div>
+    <div class="fd">${esc(g.def)}</div>
+    ${g.formula ? `<div class="ff">${esc(g.formula)}</div>` : ''}
+    ${g.eg ? `<div class="fh" style="text-transform:none; letter-spacing:0; font-size:.85rem">💡 ${esc(g.eg)}</div>` : ''}`;
+  const s = termSched(g.id) || {ease:2.5, ivl:0};
+  $('rlAgain').textContent = 'today';
+  $('rlHard').textContent  = fmtIvl(Math.max(1, (s.ivl || 1) * 1.2));
+  $('rlGood').textContent  = fmtIvl(s.ivl ? s.ivl * s.ease : 1);
+  $('rlEasy').textContent  = fmtIvl((s.ivl ? s.ivl * s.ease : 2) * 1.3);
+  $('flashRate').style.display = 'block';
+  $('flashFlipHint').style.display = 'none';
+}
+function fmtIvl(d){ d = Math.round(d); return d >= 30 ? Math.round(d/30) + 'mo' : d >= 1 ? d + 'd' : '<1d'; }
+function rateFlash(q){
+  const g = fl.deck[fl.i];
+  const right = q >= 2;
+  const rec = trackTerm(g.id, right);
+  rec.ease = rec.ease ?? 2.5;
+  rec.ivl  = rec.ivl ?? 0;
+  if (q === 0)      { rec.ease = Math.max(1.3, rec.ease - 0.20); rec.ivl = 0; }
+  else if (q === 1) { rec.ease = Math.max(1.3, rec.ease - 0.15); rec.ivl = Math.max(1, (rec.ivl || 1) * 1.2); }
+  else if (q === 2) { rec.ivl = rec.ivl ? rec.ivl * rec.ease : 1; }
+  else              { rec.ease = Math.min(3.0, rec.ease + 0.15); rec.ivl = (rec.ivl ? rec.ivl * rec.ease : 2) * 1.3; }
+  rec.due = Date.now() + rec.ivl * 86400000;
+  tallyInto(fl.topics, fl.subs, g.topic, g.sub, right);
+  if (right) { fl.good++; fl.xp += 2; }
+  fl.results.push({id: g.id, term: g.term, q});
+  // "Again" cards come back at the end of the same session
+  if (q === 0 && fl.deck.length < FLASH_SESSION + 8) fl.deck.push(g);
+  fl.i++;
+  showFlashCard();
+}
+function quitFlash(){
+  if (fl && fl.i > 0) finishFlash();
+  else { fl = null; renderHome(); go('home'); }
+}
+async function finishFlash(){
+  const timeSec = Math.round((Date.now() - fl.t0)/1000);
+  const n = fl.i, c = fl.good;
+  const again = fl.results.filter(r => r.q === 0);
+  await finishConceptMode({
+    mode: 'flashcards', n, c, timeSec, xp: fl.xp, topics: fl.topics, subs: fl.subs,
+    emoji: p => p >= 90 ? '🎴🏆' : p >= 70 ? '🎴🎉' : p >= 50 ? '🎴💪' : '🎴📚',
+    scoreText: c + ' / ' + n,
+    subText: 'recalled without help · ' + fmtTime(timeSec) + ' · self-rated',
+    reviewHtml: again.length
+      ? '<h2 style="margin-top:18px">Coming back soon</h2>' + again.map(r =>
+          `<div class="mrevrow"><span class="mk">🔁</span><span>${esc(r.term)}</span></div>`).join('')
+      : '<p class="muted" style="margin-top:18px">Nothing marked <b>Again</b> — the whole session is scheduled forward. 🎯</p>',
+    againLabel: 'Review more', again: () => showFlash()
+  });
+  fl = null;
+}
+
+// ================= DEFINITION QUIZ =================
+// Auto-generated MC. Distractors are drawn from the same sub-topic first, so the
+// wrong options are plausible rather than obviously unrelated.
+let dsel = { n: 10, topics: new Set() };
+let dq = null;
+
+function showDefSetup(){
+  buildTopicStrip('defTopicBtns', dsel.topics, updateDefPool);
+  if (!$('defTopicBtns').dataset.wired) {
+    $('defTopicBtns').dataset.wired = '1';
+    document.querySelectorAll('[data-dn]').forEach(b => b.addEventListener('click', () => {
+      document.querySelectorAll('[data-dn]').forEach(x => x.classList.remove('sel'));
+      b.classList.add('sel'); dsel.n = +b.dataset.dn; updateDefPool();
+    }));
+  }
+  updateDefPool();
+  go('defsetup');
+}
+function defPool(){ return GLOSSARY.filter(g => !dsel.topics.size || dsel.topics.has(g.topic)); }
+function updateDefPool(){
+  const p = defPool();
+  $('defPoolInfo').textContent = p.length + ' terms available · ' + Math.min(dsel.n, p.length) + ' will be asked';
+}
+function buildDefQuestion(g, pool, reverse){
+  // distractors: same sub-topic, then same topic, then anywhere
+  const tiers = [
+    pool.filter(x => x.id !== g.id && x.sub === g.sub),
+    pool.filter(x => x.id !== g.id && x.topic === g.topic && x.sub !== g.sub),
+    GLOSSARY.filter(x => x.id !== g.id && x.topic !== g.topic)
+  ];
+  const picks = [];
+  for (const tier of tiers) {
+    for (const cand of shuffleArr(tier)) {
+      if (picks.length >= 3) break;
+      if (!picks.some(p => p.id === cand.id)) picks.push(cand);
+    }
+    if (picks.length >= 3) break;
+  }
+  const options = shuffleArr([g, ...picks]);
+  return {
+    term: g, reverse,
+    prompt: reverse ? 'Which term does this describe?' : 'What does this term mean?',
+    stem: reverse ? g.def : g.term,
+    options: options.map(o => ({id: o.id, text: reverse ? o.term : o.def, right: o.id === g.id}))
+  };
+}
+function startDefQuiz(){
+  const pool = defPool();
+  if (pool.length < 4) { alert('Pick at least one topic with four or more terms.'); return; }
+  const weak = $('defWeak').checked, mixReverse = $('defReverse').checked;
+  let ranked = shuffleArr(pool);
+  if (weak) ranked.sort((a,b) => {
+    const sa = me.terms && me.terms[a.id], sb = me.terms && me.terms[b.id];
+    const score = s => s && s.seen ? 1 + (s.miss / s.seen) * 3 : 1;
+    return score(sb) - score(sa);
+  });
+  const chosen = ranked.slice(0, Math.min(dsel.n, pool.length));
+  me.terms = me.terms || {};
+  dq = {
+    qs: chosen.map((g,i) => buildDefQuestion(g, pool, mixReverse && i % 2 === 1)),
+    i: 0, t0: Date.now(), correct: 0, xp: 0, streak: 0, bestStreak: 0,
+    topics: {}, subs: {}, results: [], answered: false
+  };
+  go('def');
+  showDefQuestion();
+}
+function showDefQuestion(){
+  if (dq.i >= dq.qs.length) { finishDefQuiz(); return; }
+  const q = dq.qs[dq.i];
+  dq.answered = false;
+  $('defCount').textContent = 'Q' + (dq.i+1) + ' / ' + dq.qs.length;
+  $('defProg').style.width = (dq.i / dq.qs.length * 100) + '%';
+  $('defStreak').textContent = dq.streak >= 3 ? '🔥 ' + dq.streak : '';
+  $('defPrompt').textContent = q.prompt;
+  $('defStem').textContent = q.stem;
+  $('defOptions').innerHTML = q.options.map((o,i) =>
+    `<button class="mcard" data-i="${i}" onclick="answerDef(${i})">${esc(o.text)}</button>`).join('');
+  $('defFb').style.display = 'none';
+}
+function answerDef(i){
+  if (dq.answered) return;
+  dq.answered = true;
+  const q = dq.qs[dq.i], picked = q.options[i], right = picked.right;
+  [...$('defOptions').children].forEach((el, j) => {
+    el.onclick = null;
+    if (q.options[j].right) el.classList.add('hit');
+    else if (j === i) el.classList.add('miss');
+    else el.classList.add('done');
+  });
+  trackTerm(q.term.id, right);
+  tallyInto(dq.topics, dq.subs, q.term.topic, q.term.sub, right);
+  if (right) {
+    dq.correct++; dq.streak++; dq.bestStreak = Math.max(dq.bestStreak, dq.streak);
+    dq.xp += (typeof QUIZ_OPTIONS !== 'undefined' && QUIZ_OPTIONS.xpPerMatch != null ? QUIZ_OPTIONS.xpPerMatch : 5);
+  } else dq.streak = 0;
+  dq.results.push({id: q.term.id, term: q.term.term, right});
+  const fb = $('defFb');
+  fb.className = 'feedback ' + (right ? 'good' : 'bad');
+  fb.style.display = 'block';
+  $('defFbHead').textContent = right ? '✅ Correct' : '❌ Not quite';
+  $('defFbBody').innerHTML = `<b>${esc(q.term.term)}</b> — ${esc(q.term.def)}` +
+    (q.term.formula ? `<div class="ff" style="margin-top:8px">${esc(q.term.formula)}</div>` : '') +
+    (q.term.eg ? `<div class="muted" style="margin-top:8px">💡 ${esc(q.term.eg)}</div>` : '');
+  $('defFbTags').innerHTML = `<span class="tag" style="color:${TOPIC_COLORS[q.term.topic]}">${q.term.topic}</span><span class="tag">${esc(q.term.sub)}</span>`;
+  $('defNextBtn').textContent = (dq.i + 1 >= dq.qs.length) ? 'See results →' : 'Next →';
+}
+function defNext(){ dq.i++; showDefQuestion(); }
+function quitDef(){
+  if (confirm('Quit this quiz? Progress on it will not be saved.')) { dq = null; renderHome(); go('home'); }
+}
+async function finishDefQuiz(){
+  const timeSec = Math.round((Date.now() - dq.t0)/1000);
+  const missed = dq.results.filter(r => !r.right);
+  const bonus = dq.correct === dq.qs.length && dq.qs.length >= 5 ? 20 : 0;
+  await finishConceptMode({
+    mode: 'defquiz', n: dq.qs.length, c: dq.correct, timeSec, xp: dq.xp + bonus, bonus,
+    topics: dq.topics, subs: dq.subs,
+    emoji: p => p === 100 ? '📖🏆' : p >= 80 ? '📖🎉' : p >= 60 ? '📖💪' : '📖📚',
+    subText: Math.round(dq.correct/dq.qs.length*100) + '% · ' + fmtTime(timeSec) +
+      (dq.bestStreak >= 3 ? ' · best streak ' + dq.bestStreak + ' 🔥' : ''),
+    reviewHtml: missed.length
+      ? '<h2 style="margin-top:18px">Worth another look</h2>' + missed.map(r => {
+          const g = GLOSSARY.find(x => x.id === r.id);
+          return `<div class="mrevrow"><span class="mk">📌</span><span><b>${esc(g.term)}</b> — ${esc(g.def)}</span></div>`;
+        }).join('')
+      : '<p class="muted" style="margin-top:18px">Full marks. Nothing to revise. 🎯</p>',
+    againLabel: 'Quiz again', again: () => showDefSetup()
+  });
+  dq = null;
+}
+
+// ================= CHAIN BUILDER =================
+// Steps are shuffled and must be tapped back into causal order. A chain counts as
+// correct only if it is rebuilt with no wrong taps.
+let csel = { n: 5, topics: new Set() };
+let ch = null;
+
+function showChainSetup(){
+  buildTopicStrip('chainTopicBtns', csel.topics, updateChainPool);
+  if (!$('chainTopicBtns').dataset.wired) {
+    $('chainTopicBtns').dataset.wired = '1';
+    document.querySelectorAll('[data-cn]').forEach(b => b.addEventListener('click', () => {
+      document.querySelectorAll('[data-cn]').forEach(x => x.classList.remove('sel'));
+      b.classList.add('sel'); csel.n = +b.dataset.cn; updateChainPool();
+    }));
+  }
+  updateChainPool();
+  go('chainsetup');
+}
+function chainPool(){ return CHAINS.filter(c => !csel.topics.size || csel.topics.has(c.topic)); }
+function updateChainPool(){
+  const p = chainPool();
+  $('chainPoolInfo').textContent = p.length + ' chains available · ' + Math.min(csel.n, p.length) + ' will be used';
+}
+function startChains(){
+  const pool = chainPool();
+  if (!pool.length) { alert('No chains in that selection.'); return; }
+  ch = {
+    list: shuffleArr(pool).slice(0, Math.min(csel.n, pool.length)),
+    i: -1, t0: Date.now(), correct: 0, xp: 0, topics: {}, subs: {}, results: []
+  };
+  go('chain');
+  chainNext();
+}
+function chainNext(){
+  ch.i++;
+  if (ch.i >= ch.list.length) { finishChains(); return; }
+  const c = ch.list[ch.i];
+  ch.placed = 0; ch.clean = true;
+  $('chainCount').textContent = 'Chain ' + (ch.i+1) + ' / ' + ch.list.length;
+  $('chainProg').style.width = (ch.i / ch.list.length * 100) + '%';
+  $('chainTitle').textContent = c.title;
+  $('chainTopic').innerHTML = `<span style="color:${TOPIC_COLORS[c.topic]}">●</span> ${esc(c.sub)}`;
+  $('chainSlots').innerHTML = c.steps.map((_, i) =>
+    `<div class="chainslot" id="cslot${i}"><span class="num">${i+1}</span><span class="txt"></span></div>`).join('');
+  $('chainPool').innerHTML = shuffleArr(c.steps.map((s, i) => ({s, i}))).map(o =>
+    `<button class="chainchip" data-i="${o.i}" onclick="chainTap(this)">${esc(o.s)}</button>`).join('');
+  $('chainPoolHead').style.display = 'block';
+  $('chainWhyWrap').style.display = 'none';
+}
+function chainTap(el){
+  const c = ch.list[ch.i], want = ch.placed, got = +el.dataset.i;
+  if (got !== want) {
+    ch.clean = false;
+    el.classList.add('miss');
+    setTimeout(() => el.classList.remove('miss'), 380);
+    return;
+  }
+  const slot = $('cslot' + want);
+  slot.classList.add('filled');
+  slot.querySelector('.txt').textContent = c.steps[want];
+  el.classList.add('used');
+  ch.placed++;
+  if (ch.placed === c.steps.length) chainComplete();
+}
+function chainComplete(){
+  const c = ch.list[ch.i];
+  tallyInto(ch.topics, ch.subs, c.topic, c.sub, ch.clean);
+  if (ch.clean) { ch.correct++; ch.xp += 15; }
+  ch.results.push({id: c.id, title: c.title, clean: ch.clean});
+  // per-chain history, so the teacher dashboard can see which chains the class fumbles
+  me.chains = me.chains || {};
+  const cr = me.chains[c.id] = me.chains[c.id] || {runs:0, clean:0, last:0};
+  cr.runs++; if (ch.clean) cr.clean++; cr.last = Date.now();
+  $('chainPoolHead').style.display = 'none';
+  $('chainWhy').innerHTML = (ch.clean ? '✅ <b>Built clean.</b> ' : '📌 <b>Rebuilt with help.</b> ') + esc(c.why);
+  $('chainNextBtn').textContent = (ch.i + 1 >= ch.list.length) ? 'See results →' : 'Next chain →';
+  $('chainWhyWrap').style.display = 'block';
+}
+function quitChains(){
+  if (confirm('Quit chain building? Progress will not be saved.')) { ch = null; renderHome(); go('home'); }
+}
+async function finishChains(){
+  const timeSec = Math.round((Date.now() - ch.t0)/1000);
+  const messy = ch.results.filter(r => !r.clean);
+  await finishConceptMode({
+    mode: 'chains', n: ch.list.length, c: ch.correct, timeSec, xp: ch.xp,
+    topics: ch.topics, subs: ch.subs,
+    emoji: p => p === 100 ? '⛓️🏆' : p >= 70 ? '⛓️🎉' : p >= 40 ? '⛓️💪' : '⛓️📚',
+    subText: 'chains built with no wrong steps · ' + fmtTime(timeSec),
+    reviewHtml: messy.length
+      ? '<h2 style="margin-top:18px">Chains to revisit</h2>' + messy.map(r => {
+          const c = CHAINS.find(x => x.id === r.id);
+          return `<div class="mrevrow"><span class="mk">📌</span><span><b>${esc(c.title)}</b><br><span class="muted">${esc(c.steps.join('  →  '))}</span></span></div>`;
+        }).join('')
+      : '<p class="muted" style="margin-top:18px">Every chain first go. 🎯</p>',
+    againLabel: 'Build more', again: () => showChainSetup()
+  });
+  ch = null;
+}
+
+// ================= DIAGRAM LABELLING =================
+let dg = null;
+
+function showDiagramPick(){
+  $('diagPicker').innerHTML = DIAGRAMS.map((d, i) => {
+    const done = (me.diagrams || {})[d.id];
+    return `<button class="dgpick" onclick="startDiagrams(${i})">
+      <div class="n">${esc(d.title)}</div>
+      <div class="s"><span style="color:${TOPIC_COLORS[d.topic]}">●</span> ${esc(d.sub)}${done ? ' · best ' + done.best + '/' + d.zones.length : ''}</div>
+    </button>`;
+  }).join('');
+  go('diagpick');
+}
+function startDiagrams(index){
+  const list = index == null ? shuffleArr([...DIAGRAMS]) : [DIAGRAMS[index]];
+  dg = {list, i: -1, t0: Date.now(), correct: 0, total: 0, xp: 0, topics: {}, subs: {}, results: []};
+  go('diag');
+  diagNext();
+}
+function diagNext(){
+  dg.i++;
+  if (dg.i >= dg.list.length) { finishDiagrams(); return; }
+  const d = dg.list[dg.i];
+  dg.armed = null; dg.locked = 0; dg.tries = {};
+  $('diagCount').textContent = 'Diagram ' + (dg.i+1) + ' / ' + dg.list.length;
+  $('diagProg').style.width = (dg.i / dg.list.length * 100) + '%';
+  $('diagTitle').textContent = d.title;
+  $('diagTopic').innerHTML = `<span style="color:${TOPIC_COLORS[d.topic]}">●</span> ${esc(d.sub)}`;
+  $('diagNoteWrap').style.display = 'none';
+
+  const leads = d.zones.map((z, i) => {
+    if (z.px == null) return '';
+    const ax = Math.min(Math.max(z.px, z.x), z.x + z.w);
+    const ay = Math.min(Math.max(z.py, z.y), z.y + z.h);
+    return `<line class="dlead" x1="${ax}" y1="${ay}" x2="${z.px}" y2="${z.py}"/><circle cx="${z.px}" cy="${z.py}" r="3" fill="var(--ink2)"/>`;
+  }).join('');
+  const rects = d.zones.map((z, i) =>
+    `<rect class="dzone" id="dz${i}" data-i="${i}" x="${z.x}" y="${z.y}" width="${z.w}" height="${z.h}" rx="8" onclick="diagZoneTap(${i})"/>
+     <text class="dztext" id="dzt${i}" x="${z.x + z.w/2}" y="${z.y + z.h/2 + 5}"></text>`).join('');
+  $('diagWrap').innerHTML = `<svg viewBox="0 0 640 400" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="dgArrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="var(--accent2)"/></marker>
+      <marker id="dgArrowBad" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="var(--bad)"/></marker>
+      <marker id="dgArrowGood" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="var(--good)"/></marker>
+    </defs>
+    ${d.art}${leads}${rects}</svg>`;
+  $('diagChips').innerHTML = shuffleArr(d.zones.map((z, i) => ({z, i}))).map(o =>
+    `<button class="dgchip" id="dc${o.i}" data-i="${o.i}" onclick="diagChipTap(${o.i})">${esc(o.z.label)}</button>`).join('');
+}
+function diagChipTap(i){
+  if (dg.armed === i) { $('dc' + i).classList.remove('sel'); dg.armed = null; return; }
+  if (dg.armed != null) $('dc' + dg.armed).classList.remove('sel');
+  dg.armed = i;
+  $('dc' + i).classList.add('sel');
+}
+function diagZoneTap(zi){
+  if (dg.armed == null) return;
+  const d = dg.list[dg.i], chip = $('dc' + dg.armed), rect = $('dz' + zi);
+  if (dg.armed === zi) {
+    const firstTry = !dg.tries[zi];
+    chip.classList.remove('sel'); chip.classList.add('used');
+    rect.classList.add('hit'); rect.onclick = null;
+    $('dzt' + zi).textContent = d.zones[zi].label;
+    dg.armed = null; dg.locked++;
+    dg.total++;
+    tallyInto(dg.topics, dg.subs, d.topic, d.sub, firstTry);
+    if (firstTry) { dg.correct++; dg.xp += 8; }
+    dg.results.push({diagram: d.id, label: d.zones[zi].label, firstTry});
+    // per-label history: [placed first try, attempts] keyed by label
+    me.diagrams = me.diagrams || {};
+    const dr = me.diagrams[d.id] = me.diagrams[d.id] || {best:0, runs:0, last:0};
+    dr.labels = dr.labels || {};
+    const lb = dr.labels[d.zones[zi].label] = dr.labels[d.zones[zi].label] || [0,0];
+    lb[1]++; if (firstTry) lb[0]++;
+    if (dg.locked === d.zones.length) diagComplete();
+  } else {
+    dg.tries[zi] = (dg.tries[zi] || 0) + 1;
+    dg.tries[dg.armed] = (dg.tries[dg.armed] || 0) + 1;
+    rect.classList.add('miss');
+    setTimeout(() => rect.classList.remove('miss'), 380);
+  }
+}
+function diagComplete(){
+  const d = dg.list[dg.i];
+  const scored = dg.results.filter(r => r.diagram === d.id);
+  const best = scored.filter(r => r.firstTry).length;
+  me.diagrams = me.diagrams || {};
+  const prev = me.diagrams[d.id] || {};
+  // merge, don't replace — the per-label tallies written during the run live here too
+  me.diagrams[d.id] = Object.assign(prev, {
+    best: Math.max(prev.best || 0, best),
+    runs: (prev.runs || 0) + 1,
+    last: Date.now(),
+    labels: prev.labels || {}
+  });
+  $('diagNote').innerHTML = '💡 ' + esc(d.note);
+  $('diagNextBtn').textContent = (dg.i + 1 >= dg.list.length) ? 'See results →' : 'Next diagram →';
+  $('diagNoteWrap').style.display = 'block';
+}
+function quitDiagrams(){
+  if (confirm('Quit diagram labelling? Progress will not be saved.')) { dg = null; renderHome(); go('home'); }
+}
+async function finishDiagrams(){
+  const timeSec = Math.round((Date.now() - dg.t0)/1000);
+  const missed = dg.results.filter(r => !r.firstTry);
+  await finishConceptMode({
+    mode: 'diagrams', n: dg.total, c: dg.correct, timeSec, xp: dg.xp,
+    topics: dg.topics, subs: dg.subs,
+    emoji: p => p === 100 ? '📐🏆' : p >= 80 ? '📐🎉' : p >= 60 ? '📐💪' : '📐📚',
+    subText: 'labels placed first try · ' + fmtTime(timeSec),
+    reviewHtml: missed.length
+      ? '<h2 style="margin-top:18px">Labels to revisit</h2>' + missed.map(r => {
+          const d = DIAGRAMS.find(x => x.id === r.diagram);
+          return `<div class="mrevrow"><span class="mk">📌</span><span><b>${esc(r.label)}</b> <span class="muted">— ${esc(d.title)}</span></span></div>`;
+        }).join('')
+      : '<p class="muted" style="margin-top:18px">Every label first try. 🎯</p>',
+    againLabel: 'Label more', again: () => showDiagramPick()
+  });
+  dg = null;
+}
+
 </script>
+<script src="syllabus-games.js"></script>
 </body>
 </html>

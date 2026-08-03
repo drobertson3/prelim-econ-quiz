@@ -90,7 +90,8 @@ const Store = (() => {
       lastSeen: {},      // qid -> timestamp
       wrong: [],         // qids currently answered wrong (cleared when later answered right)
       attempts: [],      // {d, n, c, timeSec, timed, mode, topics:{t:[c,tot]}, subs:{'T|S':[c,tot]}}
-      totals: { answered: 0, correct: 0, perTopic: {}, perSub: {}, hard: [0,0], cleared: 0 },
+      totals: { answered: 0, correct: 0, perTopic: {}, perSub: {}, hard: [0,0], cleared: 0,
+                perTopicQ: {} },   // perTopicQ excludes concept modes, so mastery badges stay exam-based
       bestStreak: 0,
       hardStreak: 0,     // best run of consecutive correct Hard Mode answers
       daily: null,       // {date, c, n, timeSec, streak, best, done}
@@ -99,7 +100,14 @@ const Store = (() => {
       sa: null,          // short-answer totals (see ensureSA)
       saCredited: {},    // responseId -> teacher mark already credited
       saSeen: [],        // responseIds whose mark the student has viewed
-      peer: {count:0, exact:0, totalDiff:0, xp:0}  // peer-marking record
+      peer: {count:0, exact:0, totalDiff:0, xp:0}, // peer-marking record
+      duels: {w:0, l:0, d:0},                     // duel record
+      duelsSettled: [],                           // duel ids already counted
+      terms: {},         // glossary termId -> {seen, miss, last, ease, ivl, due}  (Matching / Flashcards / Definition Quiz)
+      diagrams: {},      // diagram id -> {best, runs, last, labels:{label:[firstTry,attempts]}}
+      chains: {},        // chain id -> {runs, clean, last}  (Chain Builder)
+      conceptTotals: {}, // mode -> lifetime count of items attempted (flashcards, chains, ...)
+      syl: {plays:0, rounds:0, correct:0, bestStreak:0, perSub:{}, perGame:{}, perItem:{}}  // syllabus drills
     };
   }
 
@@ -182,8 +190,55 @@ const Store = (() => {
     const all = lsGet('pec_responses', {}); delete all[id]; lsSet('pec_responses', all);
   }
 
+  // ---- duels ----
+  // {id, from, to, qids, res:{ "<slug>": {c,n,timeSec,d} }, created}
+  async function createDuel(from, to, qids){
+    const id = 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+    const duel = {id, from, to, qids, res:{}, created: Date.now()};
+    if (cloud) await db.collection('duels').doc(id).set(duel);
+    else { const all = lsGet('pec_duels', {}); all[id] = duel; lsSet('pec_duels', all); }
+    return duel;
+  }
+  async function getDuelsFor(name){
+    if (cloud) {
+      const [a, b] = await Promise.all([
+        db.collection('duels').where('from','==',name).get(),
+        db.collection('duels').where('to','==',name).get()
+      ]);
+      const seen = {};
+      [...a.docs, ...b.docs].forEach(d => { seen[d.id] = d.data(); });
+      return Object.values(seen).sort((x,y) => y.created - x.created);
+    }
+    return Object.values(lsGet('pec_duels', {}))
+      .filter(d => d.from === name || d.to === name)
+      .sort((x,y) => y.created - x.created);
+  }
+  async function saveDuelResult(id, name, result){
+    const key = slugify(name);
+    if (cloud) {
+      await db.collection('duels').doc(id).set({res: {[key]: result}}, {merge:true});
+      const doc = await db.collection('duels').doc(id).get();
+      return doc.exists ? doc.data() : null;
+    }
+    const all = lsGet('pec_duels', {});
+    if (!all[id]) return null;
+    all[id].res = all[id].res || {};
+    all[id].res[key] = result;
+    lsSet('pec_duels', all);
+    return all[id];
+  }
+  async function deleteDuel(id){
+    if (cloud) { await db.collection('duels').doc(id).delete(); return; }
+    const all = lsGet('pec_duels', {}); delete all[id]; lsSet('pec_duels', all);
+  }
+  async function getAllDuels(){
+    if (cloud) { const snap = await db.collection('duels').get(); return snap.docs.map(d => d.data()); }
+    return Object.values(lsGet('pec_duels', {}));
+  }
+
   return { init, isCloud: () => cloud, getRoster, saveRoster, removeFromRoster, getRemoved,
            blankStudent, getStudent, saveStudent, deleteStudent, getAllStudents, slug: slugify,
+           createDuel, getDuelsFor, saveDuelResult, deleteDuel, getAllDuels,
            createResponse, getAllResponses, getResponsesFor, getPeerMarkable,
            setResponseMark, reopenResponse, addPeerMark, deleteResponse };
 })();
@@ -319,7 +374,38 @@ const BADGES = [
   {id:'peer_exact',  emoji:'🎯', name:'Marker\'s Eye',   desc:'Match the teacher\'s mark exactly'},
   {id:'peer_10',     emoji:'📋', name:'Marking Centre',  desc:'Peer-mark 10 answers'},
   {id:'peer_sharp',  emoji:'🔍', name:'Chief Examiner',  desc:'Match the teacher exactly 5 times'},
+  // ---- duels ----
+  {id:'duel_first',  emoji:'🤝', name:'Challenger',      desc:'Finish your first duel'},
+  {id:'duel_win',    emoji:'🥊', name:'Duellist',        desc:'Win a duel'},
+  {id:'duel_5',      emoji:'👑', name:'Champion',        desc:'Win 5 duels'},
+  // ---- concept library: matching, flashcards, definitions ----
+  {id:'match_first', emoji:'🔗', name:'Pair Up',         desc:'Finish your first Matching session'},
+  {id:'match_clean', emoji:'✨', name:'Clean Sweep',     desc:'Match every pair first try in a session'},
+  {id:'match_50',    emoji:'📚', name:'Term Collector',  desc:'Practise 50 different concepts'},
+  {id:'match_150',   emoji:'🧠', name:'Walking Glossary',desc:'Practise 150 different concepts'},
+  {id:'flash_first', emoji:'🎴', name:'First Review',    desc:'Complete a flashcard session'},
+  {id:'flash_100',   emoji:'📇', name:'Card Shark',      desc:'Review 100 flashcards in total'},
+  {id:'def_first',   emoji:'📖', name:'By Definition',   desc:'Complete a Definition Quiz'},
+  {id:'def_perfect', emoji:'🧮', name:'Word Perfect',    desc:'Score 100% on a 10+ question Definition Quiz'},
+  // ---- chain builder & diagram labelling ----
+  {id:'chain_first', emoji:'⛓️', name:'First Link',      desc:'Build your first cause-and-effect chain'},
+  {id:'chain_clean', emoji:'🔗', name:'Unbroken',        desc:'Build every chain in a session with no wrong steps'},
+  {id:'chain_25',    emoji:'🧵', name:'Chain Reaction',  desc:'Build 25 chains correctly'},
+  {id:'diag_first',  emoji:'📐', name:'Draughtsman',     desc:'Label your first diagram'},
+  {id:'diag_perfect',emoji:'✏️', name:'Fully Labelled',  desc:'Label a diagram with every label first try'},
+  {id:'diag_all',    emoji:'🗺️', name:'Cartographer',    desc:'Attempt every diagram in the bank'},
+  // ---- syllabus drills ----
+  {id:'syl_first',   emoji:'🧠', name:'Dot Point Rookie',desc:'Complete your first Syllabus Drill'},
+  {id:'syl_perfect', emoji:'🎯', name:'Syllabus Sniper', desc:'Perfect score on a 10+ round Syllabus Drill'},
+  {id:'syl_100',     emoji:'📖', name:'Deep Reader',     desc:'Answer 100 Syllabus Drill rounds'},
+  {id:'syl_master',  emoji:'🗂️', name:'Syllabus Master', desc:'85%+ accuracy over 100+ Syllabus Drill rounds'},
+  {id:'syl_allgames',emoji:'🕹️', name:'Four of a Kind',  desc:'Play all four Syllabus Drill games'},
 ];
+
+// Concept-practice modes. They feed XP and the teacher's topic analysis, but are
+// deliberately excluded from badges that describe sitting a set of exam questions.
+const CONCEPT_MODES = new Set(['matching','flashcards','defquiz','chains','diagrams','syllabus']);
+function isConceptMode(mode){ return CONCEPT_MODES.has(mode); }
 
 const ALL_TOPICS = ['Introduction to Economics','Consumers and Business','Markets','Labour Markets','Financial Markets','Government and the Economy'];
 
@@ -328,13 +414,19 @@ function evaluateBadges(student, attempt, totalQuestions){
   const has = id => student.badges.includes(id);
   const t = student.totals;
   const topicAcc = (topic) => {
-    const p = t.perTopic[topic]; return p && p[1] >= 25 ? p[0]/p[1] : 0;
+    const p = (t.perTopicQ || t.perTopic)[topic]; return p && p[1] >= 25 ? p[0]/p[1] : 0;
   };
+  // Concept modes (matching, flashcards, chains, diagrams, definitions, syllabus
+  // drills) earn XP and feed the topic analysis, but must not satisfy badges that
+  // describe sitting a set of exam questions.
+  const examAttempt = attempt && !isConceptMode(attempt.mode);
   const nQuizzes = answeringAttempts(student).length;   // excludes peer-marking
+  const conceptTotal = m => (student.conceptTotals || {})[m] || 0;
+  const sylSt = student.syl || {};
   const checks = {
     first_steps: () => nQuizzes >= 1,
-    full_section: () => attempt && attempt.n >= 20,
-    sharpshooter: () => attempt && attempt.n >= 10 && attempt.c === attempt.n,
+    full_section: () => examAttempt && attempt.n >= 20,
+    sharpshooter: () => examAttempt && attempt.n >= 10 && attempt.c === attempt.n,
     streak_5:  () => student.bestStreak >= 5,
     streak_10: () => student.bestStreak >= 10,
     centurion: () => t.answered >= 100,
@@ -346,17 +438,17 @@ function evaluateBadges(student, attempt, totalQuestions){
     fin_master:() => topicAcc('Financial Markets') >= 0.85,
     gov_master:() => topicAcc('Government and the Economy') >= 0.85,
     comeback:  () => attempt && attempt.mode === 'mistakes' && attempt.n > 0 && attempt.c / attempt.n >= 0.8,
-    pacer:     () => attempt && attempt.timed && attempt.n > 0 && (attempt.timeSec / attempt.n) < 60,
+    pacer:     () => examAttempt && attempt.timed && attempt.n > 0 && (attempt.timeSec / attempt.n) < 60,
     streak_15: () => student.bestStreak >= 15,
     dedication:() => nQuizzes >= 10,
     veteran:   () => nQuizzes >= 25,
     double_cent:() => t.answered >= 200,
-    all_rounder:() => ALL_TOPICS.every(tp => t.perTopic[tp] && t.perTopic[tp][1] >= 10),
-    perfectionist:() => attempt && attempt.n >= 20 && attempt.c === attempt.n,
+    all_rounder:() => ALL_TOPICS.every(tp => (t.perTopicQ || t.perTopic)[tp] && (t.perTopicQ || t.perTopic)[tp][1] >= 10),
+    perfectionist:() => examAttempt && attempt.n >= 20 && attempt.c === attempt.n,
     clean_slate:() => attempt && attempt.mode === 'mistakes' && student.wrong.length === 0,
     high_flyer:() => levelFromXp(student.xp) >= 5,
-    early_bird:() => attempt && new Date(attempt.d).getHours() < 8,
-    night_owl: () => attempt && new Date(attempt.d).getHours() >= 21,
+    early_bird:() => examAttempt && new Date(attempt.d).getHours() < 8,
+    night_owl: () => examAttempt && new Date(attempt.d).getHours() >= 21,
     hard_first:() => attempt && attempt.mode === 'hard',
     hard_master:() => t.hard && t.hard[1] >= 25 && t.hard[0] / t.hard[1] >= 0.85,
     // daily
@@ -377,13 +469,13 @@ function evaluateBadges(student, attempt, totalQuestions){
     triple_cent: () => t.answered >= 300,
     marathoner:  () => t.answered >= 500,
     completionist:() => Object.keys(student.seen).length >= totalQuestions,
-    grand_slam:  () => ALL_TOPICS.every(tp => { const p = t.perTopic[tp]; return p && p[1] >= 25 && p[0]/p[1] >= 0.90; }),
-    quick_think: () => attempt && attempt.timed && attempt.n >= 5 && (attempt.timeSec / attempt.n) < 20,
+    grand_slam:  () => ALL_TOPICS.every(tp => { const p = (t.perTopicQ || t.perTopic)[tp]; return p && p[1] >= 25 && p[0]/p[1] >= 0.90; }),
+    quick_think: () => examAttempt && attempt.timed && attempt.n >= 5 && (attempt.timeSec / attempt.n) < 20,
     deep_think:  () => (student.hardStreak || 0) >= 5,
     scholar:     () => levelFromXp(student.xp) >= 10,
     professor:   () => levelFromXp(student.xp) >= 20,
     redemption:  () => (t.cleared || 0) >= 50,
-    weekender:   () => attempt && [0,6].includes(new Date(attempt.d).getDay()),
+    weekender:   () => examAttempt && [0,6].includes(new Date(attempt.d).getDay()),
     // short answer & peer marking
     sa_first:  () => (student.sa && student.sa.submitted >= 1) || (attempt && attempt.mode === 'shortanswer'),
     sa_10:     () => student.sa && student.sa.count >= 10,
@@ -392,11 +484,46 @@ function evaluateBadges(student, attempt, totalQuestions){
     peer_exact:() => (student.peer && student.peer.exact) >= 1,
     peer_10:   () => (student.peer && student.peer.count) >= 10,
     peer_sharp:() => (student.peer && student.peer.exact) >= 5,
+    // duels
+    duel_first:() => ((student.duels||{}).w + (student.duels||{}).l + (student.duels||{}).d) >= 1,
+    duel_win:  () => (student.duels && student.duels.w) >= 1,
+    duel_5:    () => (student.duels && student.duels.w) >= 5,
+    // matching / flashcards / definitions
+    match_first:() => attempt && attempt.mode === 'matching',
+    match_clean:() => attempt && attempt.mode === 'matching' && attempt.n > 0 && attempt.c === attempt.n,
+    match_50:  () => Object.keys(student.terms || {}).length >= 50,
+    match_150: () => Object.keys(student.terms || {}).length >= 150,
+    flash_first:() => attempt && attempt.mode === 'flashcards',
+    flash_100: () => conceptTotal('flashcards') >= 100,
+    def_first: () => attempt && attempt.mode === 'defquiz',
+    def_perfect:() => attempt && attempt.mode === 'defquiz' && attempt.n >= 10 && attempt.c === attempt.n,
+    // chains & diagrams
+    chain_first:() => attempt && attempt.mode === 'chains',
+    chain_clean:() => attempt && attempt.mode === 'chains' && attempt.n > 0 && attempt.c === attempt.n,
+    chain_25:  () => conceptTotal('chains') >= 25,
+    diag_first:() => attempt && attempt.mode === 'diagrams',
+    diag_perfect:() => attempt && attempt.mode === 'diagrams' && attempt.perfectDiagram === true,
+    diag_all:  () => typeof DIAGRAMS !== 'undefined' &&
+                     Object.keys(student.diagrams || {}).length >= DIAGRAMS.length,
+    // syllabus drills
+    syl_first: () => attempt && attempt.mode === 'syllabus',
+    syl_perfect:() => attempt && attempt.mode === 'syllabus' && attempt.n >= 10 && attempt.c === attempt.n,
+    syl_100:   () => (sylSt.rounds || 0) >= 100,
+    syl_master:() => (sylSt.rounds || 0) >= 100 && (sylSt.correct || 0) / (sylSt.rounds || 1) >= 0.85,
+    syl_allgames:() => Object.keys(sylSt.perGame || {}).length >= 4,
   };
   for (const b of BADGES) {
     if (!has(b.id) && checks[b.id] && checks[b.id]()) { student.badges.push(b.id); earned.push(b); }
   }
   return earned;
+}
+
+// Duel: compare two results — more correct wins, ties broken by the faster time.
+function duelOutcome(mine, theirs){
+  if (!mine || !theirs) return 'pending';
+  if (mine.c !== theirs.c) return mine.c > theirs.c ? 'win' : 'loss';
+  if (mine.timeSec !== theirs.timeSec) return mine.timeSec < theirs.timeSec ? 'win' : 'loss';
+  return 'draw';
 }
 
 // ---- seeded randomness (identical picks for every student on a given day/duel) ----
